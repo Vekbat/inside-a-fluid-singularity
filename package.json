@@ -1,6 +1,8 @@
 {
   "name": "inside-a-fluid-singularity",
   "version": "1.0.0",
+  "license": "MIT",
+  "author": "Vekbat",
   "private": true,
   "type": "module",
   "scripts": {

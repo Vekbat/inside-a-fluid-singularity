@@ -78,4 +78,8 @@ Open [the local preview](http://127.0.0.1:4173/) and stop the server with Ctrl+C
 
 ## Contribute
 
-Start with [the contributor guide](CONTRIBUTING.md) for a source map, scientific checks and instructions for testing touch input and rendering. See [third-party notices](THIRD_PARTY.md) for the bundled libraries and fonts.
+Start with [the contributor guide](CONTRIBUTING.md) for a source map, scientific checks and instructions for testing touch input and rendering.
+
+## License
+
+Original code and artwork © 2026 Vekbat, released under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY.md) for the bundled libraries and fonts.

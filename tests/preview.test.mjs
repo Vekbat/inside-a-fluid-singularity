@@ -4,6 +4,17 @@ import { once } from 'node:events'
 import { readFile } from 'node:fs/promises'
 import { serve,localAddress } from '../tools/preview.mjs'
 
+test('standalone HTML includes the project license and all bundled notices',async()=>{
+  const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8')
+  const html=await read('index.html')
+  const {dependencies}=JSON.parse(await read('package.json'))
+  const paths=['LICENSE',...Object.keys(dependencies).map(name=>'node_modules/'+name+'/LICENSE')]
+  for(const path of paths){
+    const notice=await read(path)
+    assert(notice.trim() && html.includes(notice.replaceAll('-->','→')), 'Missing notice for '+path)
+  }
+})
+
 test('the optional phone preview selects a private interface and avoids wildcard and tunnel addresses',()=>{
   const ip = address=>({address,internal:false,family:'IPv4'})
   const exclusions={

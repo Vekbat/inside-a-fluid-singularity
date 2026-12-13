@@ -13,6 +13,7 @@ const [html, js, css, ...licenses] = await Promise.all([
   read('src/shell.html'),
   make('app.ts', { format: 'iife' }),
   make('style.css', { loader: { '.woff2': 'dataurl' } }),
+  read('LICENSE'),
   ...['three', '@fontsource-variable/newsreader', '@fontsource-variable/dm-sans', '@fontsource/ibm-plex-mono']
     .map(async name => name + '\n' + await read('node_modules/' + name + '/LICENSE')),
 ])
