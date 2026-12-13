@@ -5,13 +5,13 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && node tools/build.mjs",
-    "start": "node tools/preview.mjs",
-    "phone": "node tools/preview.mjs --lan",
+    "start": "npm run build && node tools/preview.mjs",
+    "phone": "npm run build && node tools/preview.mjs --lan",
     "dev": "node tools/build.mjs && node tools/preview.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
     "test:browser": "node tests/explore.mjs",
     "test:layout": "node tests/layout.mjs",
-    "check": "npm run build && npm test && npm run test:browser && npm run test:layout"
+    "check": "npm test && npm run test:browser && npm run test:layout"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
