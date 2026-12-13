@@ -435,9 +435,9 @@ footer{position:absolute;bottom:0;left:var(--pad);right:var(--pad);height:var(--
   #in,#out{display:none}
 }
 @media(min-width:531px) and (max-width:670px) and (orientation:landscape){
-  #full{display:none}
-  #camera button{font-size:11.5px;padding:0 8px}
-  .zoom-tools{right:calc(var(--right) + 88px)}
+  /* Fit between the slice selector and the four right-hand controls. */
+  #camera{width:min(172px,30%)}
+  #camera button{flex:auto;font-size:11.5px;padding:0}
 }
 @media(max-height:367px) and (orientation:landscape){
   #lab{--head:calc(44px + var(--safe-t));--dock:calc(57px + var(--safe-b));--low:calc(var(--dock) + 6px)}

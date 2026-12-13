@@ -403,6 +403,13 @@ async function focusProbes(page,press){
     assert.equal(await page.locator('#probes').innerText(),pair)
     await clearControls(page)
     await snap(page,'focus-'+width+'x'+height)
+    if(width===594){
+      await press('full')
+      assert(await page.locator('#full').isVisible(),'Must be able to re-enter full screen in landscape')
+      await clearControls(page)
+      await press('full')
+      assert.equal(await page.locator('#probes').innerText(),pair)
+    }
   }
   await press('clear')
   assert.equal(await page.locator('#probes b').count(),0)
