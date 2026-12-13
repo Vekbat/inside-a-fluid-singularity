@@ -69,8 +69,10 @@ export class Playback {
   }
   scrub(s:number) {
     const start=this.scene.follow
-    // Scrubbing back and forth within this parcel's interval leaves it selected.
-    if(start!==null && s>=start-.0012 && s<=start+FOLLOW_STOP+.0012){
+    // Half a slider increment covers rounded positions within a flight. At
+    // either end of the timeline the requested time must remain exact.
+    const tolerance=s<=0 || s>=END ? 0 : LN10*.0005
+    if(start!==null && s>=start-tolerance && s<=start+FOLLOW_STOP+tolerance){
       this.scene.s=clamp(s,start,start+FOLLOW_STOP)
       this.playing=false
       this.followComplete=this.scene.s>=start+FOLLOW_STOP-1e-8

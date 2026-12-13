@@ -694,6 +694,7 @@ td:nth-child(2){font:17px var(--serif);color:var(--sky)}
  #lab.focus-mode #sliceBar{bottom:auto;left:calc(var(--safe-l) + var(--pad))}
  #lab.focus-mode #focus{top:var(--head);bottom:calc(var(--safe-b) + 60px)}
  #lab.focus-mode #captionArea{bottom:calc(var(--safe-b) + 13px)}
+ #lab.focus-mode[data-mode=horizontal] #probes{display:flex;bottom:calc(var(--safe-b) + 14px)}
  #lab.focus-mode #main-scale{right:var(--right)}
  #lab.focus-mode .actions{position:absolute;right:0;top:0}
 }

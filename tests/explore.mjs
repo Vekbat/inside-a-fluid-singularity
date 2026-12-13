@@ -380,6 +380,35 @@ async function phone(page,press){
   await phase(page,'paused')
   assert.equal(await digits(page),0)
 }
+async function rotate(page,next){
+  await page.setViewportSize(next)
+  // WebKit reports the new window size before laying out the fixed stage.
+  await page.waitForFunction(({width,height})=>{
+    const ink=document.querySelector('#ink')
+    return ink.width===width*devicePixelRatio && ink.height===height*devicePixelRatio
+  },next)
+}
+async function focusProbes(page,press){
+  // Exercise the app's fallback on phones without element fullscreen.
+  await page.evaluate(()=>{document.documentElement.requestFullscreen=undefined})
+  await press('begin')
+  await press('horizontal')
+  await twoPoints(page,true)
+  const pair=await page.locator('#probes').innerText()
+  await press('full')
+  await page.locator('#lab.focus-mode').waitFor()
+  for(const [width,height] of [[594,368],[678,340],[844,390]]){
+    await rotate(page,{width,height})
+    assert(await page.locator('#clear').isVisible(),'Full screen hid the horizontal comparison')
+    assert.equal(await page.locator('#probes').innerText(),pair)
+    await clearControls(page)
+    await snap(page,'focus-'+width+'x'+height)
+  }
+  await press('clear')
+  assert.equal(await page.locator('#probes b').count(),0)
+  await press('full')
+  assert(await page.locator('#remaining').isVisible())
+}
 async function probeEdges(page,press){
   await press('begin')
   await press('step')
@@ -403,12 +432,7 @@ async function probeEdges(page,press){
     assert.match(spoken,/percent of the core radius/)
     await snap(page,'edge-'+width+'x'+height)
     const next=width===382?{width:594,height:368}:{width:382,height:580}
-    await page.setViewportSize(next)
-    // WebKit reports the new window size before laying out the fixed stage.
-    await page.waitForFunction(({width,height})=>{
-      const ink=document.querySelector('#ink')
-      return ink.width===width*devicePixelRatio && ink.height===height*devicePixelRatio
-    },next)
+    await rotate(page,next)
     await clearControls(page)
     await tapRadius(1.25)
     await page.locator('#pulse[open]').waitFor()
@@ -512,6 +536,7 @@ try{
  await verify('touch',chromium,{width:382,height:580},multitouch,{touch:true,reduced:true})
  await verify('duo-probes',webkit,{width:382,height:580},probeEdges,{touch:true,reduced:true})
  await verify('duo-tracer',webkit,{width:382,height:580},tracerCameras,{touch:true,reduced:true})
+ await verify('duo-focus',webkit,{width:382,height:580},focusProbes,{touch:true,reduced:true})
  for(const [width,height] of [[382,580],[594,368],[678,340],[390,844],[844,390],[320,568],[466,678],[951,669],[669,951]]){
    await verify('webkit-'+width+'x'+height,webkit,{width,height},phone,{touch:true,reduced:true})
  }

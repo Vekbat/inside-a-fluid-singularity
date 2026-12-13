@@ -191,6 +191,28 @@ test('pulse fluctuations vanish on averaging, both fluxes survive with the corre
   }
 })
 
+test('exact slider endpoints take priority over rounding a nearby tracer frame',()=>{
+  const p=new Playback(true)
+  for(const edge of [0,END]){
+    // A flight that misses the endpoint by less than half a slider increment.
+    const start=edge===0 ? .0006 : END-FOLLOW_STOP-.0006
+    p.seek(start)
+    p.follow()
+    p.scrub(edge)
+    assert.equal(p.scene.s,edge)
+    assert.equal(p.cutoff,edge===END)
+    assert.equal(p.scene.follow,null)
+
+    // Keep the parcel selected when the endpoint really is on its path.
+    p.seek(edge)
+    p.follow()
+    p.scrub(edge)
+    assert.equal(p.scene.s,edge)
+    assert.notEqual(p.scene.follow,null)
+    assert.equal(p.followComplete,edge===END)
+  }
+})
+
 test('scrubbing within a tracked trajectory preserves the starting frame',()=>{
   const p=new Playback(true)
   p.seek(8)
