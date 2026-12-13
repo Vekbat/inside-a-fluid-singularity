@@ -128,15 +128,52 @@
 </section>
 <dialog id="notes" aria-labelledby="notesTitle">
   <div class="dialog-head">
-    <div><div class="kicker">Reading the vortex</div><h2 id="notesTitle">The math <em>inside</em></h2></div>
+    <div><div class="kicker">A plain-English guide to the paper</div><h2 id="notesTitle">The math <em>inside</em></h2></div>
     <button id="closeNotes" autofocus class="square close" aria-label="Close math drawer" data-icon="cross"></button>
   </div>
   <div class="scroll-body" tabindex="0" aria-label="Mathematics, sources and controls">
-    <h3>The setup</h3>
-    <p>In Theorem 1.1, a smooth force acts over a limited area and time, starting a three-dimensional fluid from rest. The fluid cannot be compressed. With positive viscosity, its peak speed becomes unbounded as time approaches 1, while its total kinetic energy stays bounded.</p>
-    <h3>What the readings predict</h3>
-    <p>Time left is <b>τ = 1 − t</b>. The opening push is illustrative. The scaling display begins at a chosen <b>τ₀ = 10⁻²</b> and ends at <b>10⁻¹²</b>. Each major tick divides the remaining time by ten.</p>
-    <p>The paper gives leading orders up to constant factors. Set each starting value to 1, write <b>q = τ / τ₀</b> and choose <b>h = 0.008</b> within 0 &lt; h &lt; 0.01. These normalized predictions use the powers in Section 2.1.</p>
+    <h3>What is a fluid singularity?</h3>
+    <p>Water, air, and honey all obey the same laws of motion: the <strong>Navier–Stokes equations</strong>. One of mathematics’ deepest questions is whether an ordinary, slightly syrupy fluid—starting completely still—can focus its motion so tightly that its speed shoots past every limit in a finite amount of time, even though the total energy in the fluid stays finite.</p>
+    <p>That runaway moment is called <strong>finite-time blowup</strong>, or a <strong>singularity</strong>. Normally, fluid friction (viscosity) smears sharp velocity spikes out before they can ever reach infinity.</p>
+    <div class="math-callout">
+      <div class="callout-tag">Theorem 1.1 · Millennium Problem context</div>
+      <p>For <strong>any</strong> positive viscosity <b>ν &gt; 0</b>, OpenAI’s paper constructs a 3D incompressible flow starting from rest under a <strong>smooth, localized external push</strong> whose peak speed becomes unbounded at <b>t = 1</b> while total kinetic energy stays bounded. This settles <strong>Alternatives (C) and (D)</strong> of Fefferman’s Clay Millennium Problem statement (forced breakdown on open space and a periodic box); the <em>unforced</em> (<b>f = 0</b>) problem remains open.</p>
+    </div>
+
+    <h3>The equation, decoded</h3>
+    <p>Every term in the 3D incompressible Navier–Stokes equations (Eq. 1.1) represents a physical force acting on a fluid parcel with velocity <b>u</b> and pressure <b>p</b>:</p>
+    <div class="equation equation-ns" aria-label="Partial t u plus u dot grad u minus nu Laplacian u plus grad p equals f, and divergence of u equals zero">
+      <span>∂<sub>t</sub>u + (u · ∇)u − νΔu + ∇p = f</span>
+      <span class="eq-sub">∇ · u = 0</span>
+    </div>
+    <dl class="term-list">
+      <dt>∂<sub>t</sub>u + (u · ∇)u</dt><dd><strong>Acceleration &amp; self-swirl.</strong> Moving fluid carries its own momentum along, twisting flow into vortices.</dd>
+      <dt>−νΔu</dt><dd><strong>Viscosity.</strong> Internal friction that resists shear and tries to blur away sharp spikes in speed.</dd>
+      <dt>+∇p</dt><dd><strong>Pressure.</strong> Low pressure along the axis pulls fluid inward, supplying the centripetal grip of the spin.</dd>
+      <dt>f</dt><dd><strong>External force.</strong> The smooth, localized push that starts and nudges the fluid—never allowed to blow up itself.</dd>
+      <dt>∇ · u = 0</dt><dd><strong>Incompressibility.</strong> Fluid can’t pile up at the center: what spirals in from the sides must jet out top and bottom.</dd>
+    </dl>
+
+    <h3>How the paper beats viscosity</h3>
+    <p>Anyone can invent a velocity field that blows up and simply define <b>f</b> to be whatever leftover force balances the equation—the catch is that <b>f</b> will normally blow up too. The heart of the proof is arranging exact cancellations across <strong>three nested zones</strong> so the external force stays completely smooth right through <b>t = 1</b>:</p>
+    <ol class="zone-cards">
+      <li>
+        <div class="zone-head"><span>01 · Sec. 2.1</span><strong>The shrinking core</strong></div>
+        <p>Fluid spirals inward and exits through two polar jets while keeping the same basic shape as it contracts. Crucially, its <strong>width shrinks slightly faster than its height</strong> by a tiny exponent <b>h</b> (<b>0 &lt; h &lt; 0.01</b>; we use <b>0.008</b>). That makes spin outrun viscous damping (<b>Re<sub>θ</sub> ∝ τ<sup>−h</sup> → ∞</b>) while radial inflow stays balanced against radial friction (<b>Re<sub>r</sub> = O(1)</b>). A slight upward tilt prevents a zero-shear dead zone at the middle plane.</p>
+      </li>
+      <li>
+        <div class="zone-head"><span>02 · Sec. 2.2</span><strong>The shear ring &amp; pulses</strong></div>
+        <p>Joining the racing core to the calmer outside leaves a momentum gap that would force <b>f</b> to explode. Instead, exponentially tiny smooth nudges seed ripples around the ring. Sliding fluid layers amplify them; because outward crests carry extra spin and inward troughs carry less, their nonlinear product (<b>sin²</b>, which averages to <b>½</b>) transports spin and vertical momentum outward—using <strong>two families</strong> to balance both—before shear packs the ripples tight and viscosity erases them.</p>
+      </li>
+      <li>
+        <div class="zone-head"><span>03 · Sec. 2.3</span><strong>The heat exterior</strong></div>
+        <p>Beyond the ring, fluid simply circles the axis smoothly while obeying the radial <strong>heat equation</strong> (pure viscous diffusion). It needs <strong>zero</strong> external force and stays smooth with all its derivatives right up to <b>t = 1</b>, allowing the whole flow to be smoothly cut off inside a bounded region.</p>
+      </li>
+    </ol>
+
+    <h3>The live scaling predictions</h3>
+    <p>Write <b>τ = 1 − t</b> for the time remaining before the singularity. The opening push is illustrative; the scaling display starts at <b>τ₀ = 10⁻²</b> and stops at <b>10⁻¹²</b>, with each major tick dividing time left by ten.</p>
+    <p>Using <b>q = τ / τ₀</b> (so every reading starts at <b>1</b>) and <b>h = 0.008</b>, Section 2.1 gives these leading-order scaling powers:</p>
     <table>
       <thead><tr><th>Quantity</th><th>Scale</th><th>Now</th><th>One tenth<br>the time</th></tr></thead>
       <tbody>
@@ -147,25 +184,23 @@
       </tbody>
     </table>
     <p id="aspectNote"></p>
-    <h3>Why the energy falls</h3>
-    <p>Energy counts the fluid in the core and the square of its speed. The core’s volume falls faster than the squared speed rises.</p>
+
+    <h3>Why the core’s energy falls</h3>
+    <p>Kinetic energy depends on <strong>how much fluid</strong> is in the core times the <strong>square of its speed</strong>. Each tenfold drop in time shrinks the core’s volume to about <b>3.2%</b> while raising speed squared by about <b>10.4×</b>—so volume wins:</p>
     <div class="equation" aria-label="Volume times speed squared scales like q to the power one half minus three h">
        q<sup>3/2 − h</sup> · (q<sup>−1/2 − h</sup>)² &nbsp;=&nbsp; q<sup>1/2 − 3h</sup>
     </div>
-    <p>That exponent is positive. The core’s energy approaches zero. This says nothing about the energy of the whole fluid vanishing.</p>
-    <h3>Which parts are illustrative?</h3>
-    <p><strong>Geometry.</strong> Figure 1 supplies the inward spiral and the two exits along the axis. A small upward bias shifts the dividing layer below the middle. The dotted band marks the annulus. A dashed outline after a step recalls the previous size. The outline is a guide to scale.</p>
-    <p><strong>Motion.</strong> The paths are integrated through an approximate, incompressible velocity field. They illustrate the geometry without solving the paper’s full equations. The dots sample the field and are replenished as they leave. The bright tracked dot follows one parcel. The slices show motion projected into each plane.</p>
-    <p><strong>Light and scale.</strong> The translucent sheets follow profiles from the same illustrative field. The widening circles in Ride the core are fixed scale guides passing through the frame as the camera zooms. Glow, atmospheric light and the brightening jets are artistic cues.</p>
-    <p><strong>Speed.</strong> Blue to white-gold on the trails compares speed to the current core’s characteristic speed. A slower color can still represent very fast motion later. The clock slows with the time remaining so you can see each turn.</p>
-    <p><strong>Rulers.</strong> R₀ is the radius at the start of the scaling display. Magnification is relative to the initial framing of each viewport. Following a tracer starts in World view, with the scale fixed as time runs. Switch to Ride the core to zoom in equally in every direction as the core shrinks.</p>
-    <p><strong>Horizontal slice.</strong> R is the current core radius. For x = r/R, the illustrative turn rate relative to its limit near the axis is 1 / [1 + (x/0.32)²]. Tangential speed is radius times angular speed and is zero on the axis. The swirl column compares it to its peak in this plane.</p>
-    <h3>Why the pulses matter</h3>
-    <p>Where the vortex joins the slower flow outside, the background alone leaves a gap in the momentum balance. Small disturbances grow by drawing energy from neighboring layers moving at different speeds. Viscosity eventually smooths them away.</p>
-    <p>For example, let two velocity changes both follow a sine wave around the ring. Each average is zero. Their product follows the square of that wave, whose average is one half. This is a net transport of momentum.</p>
-    <p>Figure 2’s two families transport different proportions of spin and axial momentum. The lens illustrates these correlations schematically. Spacing, amplification, arrow lengths and timing are illustrative. The paper adds finer corrections to keep the external force smooth through t = 1. The display omits those fine scales.</p>
+    <p>Because <b>½ − 3h &gt; 0</b>, the energy inside the shrinking core approaches zero even as its swirl speed races toward infinity. The energy of the <em>whole</em> fluid stays safely finite.</p>
+
+    <h3>Exact math vs. visual illustration</h3>
+    <ul class="scope-list">
+      <li><strong>From the paper (exact scaling).</strong> The width, height, swirl, and core-energy meters come directly from Section 2.1’s power laws above, independently of particle count.</li>
+      <li><strong>Illustrative flow &amp; slices.</strong> Moving trails, translucent sheets, the tracked parcel, and the vertical/horizontal slices integrate an approximate, incompressible Figure 1 velocity field—they illustrate the geometry without numerically solving the full PDE. In the horizontal slice (<b>x = r / R</b>), the illustrative turn rate is <b>1 / [1 + (x / 0.32)²]</b>, giving zero swirl on the axis.</li>
+      <li><strong>Visual &amp; schematic cues.</strong> Blue-to-gold color compares speed to the <em>current</em> core’s scale; the widening circles in Ride the core mark fixed world rulers; dashed outlines show the prior size; and the ring lens shows schematic Figure 2 correlations (omitting the paper’s finer smoothness corrections).</li>
+    </ul>
+
     <h3>Controls</h3>
-    <p>Drag to orbit, pinch or scroll to zoom. Tap the small view to swap cameras. Tap the glowing ring for pulses. Tap two points in the horizontal slice, then tap again to start a new pair.</p>
+    <p>Click, drag, or zoom the fluid anytime—even during the guided tour. Scrub the timeline or pick a lab control to take over, tap the small view to swap cameras, and tap two points in the horizontal slice to compare turn rates.</p>
     <dl class="keys">
       <dt>G · N · U</dt><dd>Start, pause or resume the guide · guide voice-over · music</dd>
       <dt>Space</dt><dd>Play or pause</dd>
@@ -175,10 +210,11 @@
       <dt>D · T · R</dt><dd>Step time · follow a tracer · inspect ring</dd>
       <dt>C · F · M</dt><dd>Captions · full view · math</dd>
       <dt>In the lens</dt><dd>Use the arrow keys for stages, A to average and V for the side or top view.</dd>
-      <dt>Esc</dt><dd>Close a panel</dd>
+      <dt>Esc</dt><dd>Close a panel or exit the guide</dd>
     </dl>
-    <h3>Source</h3>
-    <p>OpenAI, <cite>Finite Time Blowup for Navier–Stokes</cite>. Section 2 describes the physical picture on pages 3–6. The normalized start and cutoff are choices for this visualization.</p>
+
+    <h3>Read the paper</h3>
+    <p>OpenAI, <cite>Finite Time Blowup for Navier–Stokes</cite>. Theorem 1.1 opens on page 1; Section 2 lays out the physical picture on pages 3–6. The normalized start (<b>10⁻²</b>) and cutoff (<b>10⁻¹²</b>) are choices for this visualization.</p>
     <nav id="sources" aria-label="Read the paper">
       <a href="https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf#page=1" target="_blank" rel="noopener">Theorem 1.1 · Setup <span data-icon="external"></span></a>
       <a href="https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf#page=3" target="_blank" rel="noopener">Section 2 · Physical description <span data-icon="external"></span></a>
