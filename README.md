@@ -2,7 +2,7 @@
 
 **How can a vortex spin faster and hold less energy?** With one tenth of the time left, the core’s characteristic swirl speed rises to **3.22×** while its kinetic energy falls to **0.334×**. Take one step and compare the shrinking core with its dashed outline.
 
-[**Try it live ↗**](https://inside-a-fluid-singularity.vercel.app/) · [Build an offline copy](#run-locally) · [Read the paper](https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf#page=3)
+[**Try it live ↗**](https://inside-a-fluid-singularity.vercel.app/) · [Download offline HTML](https://github.com/Vekbat/inside-a-fluid-singularity/releases/latest/download/inside-a-fluid-singularity.html) · [Read the paper](https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf#page=3)
 
 [![After one tenfold step, the camera follows a luminous spiral inside its former outline. The World view shows the contraction. Width is 0.316, swirl speed is 3.22 and core energy is 0.334 of their initial values.](docs/one-step.png)](https://inside-a-fluid-singularity.vercel.app/)
 
