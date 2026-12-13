@@ -967,6 +967,11 @@ h1 em{color:#a7f1ff}
 #lab.guided #step:is(:hover,:focus-visible){background:#234057}
 #lab.guided #focus{bottom:calc(var(--low) + 61px)}
 #lab.guided #zoom{bottom:calc(var(--low) + 9px)}
+/* At maximum magnification the ruler and 100,000× can span 260px.
+   Keep them stacked until the centered subtitle leaves room on each side. */
+@media(min-width:835px) and (min-height:546px) and (max-width:1440px){
+  #lab.guided #main-scale{flex-direction:column-reverse;align-items:flex-start;gap:6px}
+}
 #lab.guided #probes{top:calc(var(--head) + 4vh + clamp(137px,20.5vh,211px) + 133px)}
 #lab.guided #subtitle{position:absolute;bottom:calc(var(--low) + 4px);width:min(58vw,780px);left:50%;translate:-50% 0}
 #subtitle{font-size:clamp(16px,1.4vw,23px);font-weight:460;color:#f0f7ff;line-height:1.39;text-shadow:0 2px 8px #000,0 2px 24px #000;text-wrap:balance;text-align:center;pointer-events:none}
