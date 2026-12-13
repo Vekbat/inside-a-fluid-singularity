@@ -151,7 +151,13 @@ export class Playback {
   }
 }
 
-export function gestures(surface:HTMLElement,p:Playback,frame:()=>Frame|undefined,refresh:()=>void,open:()=>void){
+export interface GestureHooks {
+  onRotate?: () => void
+  onZoom?: () => void
+  allowRing?: () => boolean
+}
+
+export function gestures(surface:HTMLElement,p:Playback,frame:()=>Frame|undefined,refresh:()=>void,open:()=>void,hooks:GestureHooks={}){
   type XY={x:number,y:number}
   const pointers=new Map<number,XY>()
   const span=()=>{
@@ -182,16 +188,20 @@ export function gestures(surface:HTMLElement,p:Playback,frame:()=>Frame|undefine
     if(!prev){
       // The cover can release the pointer before the lab's first RAF.
       const v=frame()?.main
-      if(v && e.pointerType==='mouse') hover(insideRing(v,point.x,point.y,ANNULUS))
+      if(v && e.pointerType==='mouse') hover((hooks.allowRing?.()??true) && insideRing(v,point.x,point.y,ANNULUS))
       return
     }
     if(pointers.size===2){
       const before=span()
       pointers.set(e.pointerId,point)
-      if(before>5) p.zoom(span()/before)
+      if(before>5){
+        hooks.onZoom?.()
+        p.zoom(span()/before)
+      }
     } else {
       drag ||= Math.hypot(point.x-origin.x,point.y-origin.y)>4
       if(!drag) return
+      hooks.onRotate?.()
       p.rotate(point.x-prev.x,point.y-prev.y)
       pointers.set(e.pointerId,point)
     }
@@ -202,7 +212,7 @@ export function gestures(surface:HTMLElement,p:Playback,frame:()=>Frame|undefine
     if(!pointers.delete(e.pointerId)||drag)return
     const v=frame()?.main, x=e.clientX,y=e.clientY
     if(!v)return
-    if(insideRing(v,x,y,ANNULUS)) open()
+    if((hooks.allowRing?.()??true) && insideRing(v,x,y,ANNULUS)) open()
     else if (v.mode==='horizontal'){
       if(v.radius<35) {p.scene.camera='ride';p.resetCamera()}
       else {
@@ -217,6 +227,7 @@ export function gestures(surface:HTMLElement,p:Playback,frame:()=>Frame|undefine
   surface.addEventListener('wheel',e=>{
     e.preventDefault()
     const delta=e.deltaY*(e.deltaMode?16:1)
+    hooks.onZoom?.()
     p.zoom(Math.exp(-clamp(delta,-120,120)*(e.ctrlKey?.012:.002)))
     refresh()
   },{passive:false})

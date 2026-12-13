@@ -46,7 +46,7 @@ export function metricCue(i:number,t:number) {
 
 // Every shot is a function of elapsed narration time. Resuming after a
 // manual edit, seeking a chapter and playing through yield the same pose.
-export function direct(p:Playback, i:number, seconds:number) {
+export function direct(p:Playback, i:number, seconds:number, freeCamera=false, freeZoom=false) {
   const f=p.scene
   const t=Math.max(0,seconds)
   const at=(line:number)=>chapters[i].cues[line].at
@@ -54,21 +54,21 @@ export function direct(p:Playback, i:number, seconds:number) {
   const move=(a:number,b:number)=>p.reduced?Number(t>=(a+b)/2):smooth(a,b,t)
   if(i===0){
     f.intro=p.reduced?1:clamp(t/(at(5)+2))
-    f.yaw=DEFAULT.yaw-(p.reduced?0:.56*(1-u))
+    if(!freeCamera)f.yaw=DEFAULT.yaw-(p.reduced?0:.56*(1-u))
   }
   if(i===1 || i===2){
     const start=i===1?0:LN10
     const step=i===1?move(at(1)+.45,at(2)-.25):move(at(1)+.45,at(2)-.5)
     f.previous=step>0?start:null
     f.s=start+LN10*step
-    f.yaw=DEFAULT.yaw+(p.reduced?0:.39*(i===1?u:1-u))
+    if(!freeCamera)f.yaw=DEFAULT.yaw+(p.reduced?0:.39*(i===1?u:1-u))
     if(i===2){
       // Return the world ruler to 1× before the second step. The plunge
       // back in magnifies both axes equally and lands on the Ride ruler.
       const out=move(.1,at(1))
       const back=move(at(3),at(4)-.4)
       f.camera=out===0 || back===1?'ride':'world'
-      f.worldZoom=back===1?1:Math.exp((1-out)*LN10*.5+back*f.s*.5)
+      if(!freeZoom || back===1)f.worldZoom=back===1?1:Math.exp((1-out)*LN10*.5+back*f.s*.5)
     }
   }
   if(i===3){
@@ -95,7 +95,7 @@ export function direct(p:Playback, i:number, seconds:number) {
     const plunge=p.reduced ? (t>=at(4)?1:t>=at(3)?.56:t>=at(2)?.23:0)
       : smooth(at(1)-.58,at(4)-.3,t)**1.42
     f.s=END*plunge
-    if(!p.reduced){
+    if(!p.reduced && !freeCamera){
       f.yaw=DEFAULT.yaw+1.12*Math.sin(Math.PI*plunge)
       f.pitch=DEFAULT.pitch+.28*Math.sin(Math.PI*plunge)
     }
@@ -120,6 +120,8 @@ export class Story {
   elapsed=0
   private last=0
   private chimed=false
+  private freeCamera=false
+  private freeZoom=false
   private readonly lab=byId('lab')
   private readonly dock=byId('guideDock')
   private readonly select=byId<HTMLSelectElement>('chapters')
@@ -179,6 +181,8 @@ export class Story {
     this.active=true
     this.playing=true
     this.last=performance.now()
+    this.freeCamera=false
+    this.freeZoom=false
     if(!resume)this.elapsed=0
     this.chimed=resume && this.seconds>chapters[this.index].cues[2].at-.48
     this.p.seek(this.index===3?flightStart:0)
@@ -204,6 +208,16 @@ export class Story {
       this.controls()
       this.refresh()
     }
+  }
+  inspect(zoom=false){
+    if(!this.active)return
+    if(zoom)this.freeZoom=true
+    else this.freeCamera=true
+  }
+  resetView(){
+    this.freeCamera=false
+    this.freeZoom=false
+    if(this.active)this.pose()
   }
   leave(forget=false){
     this.active=this.playing=false
@@ -247,7 +261,7 @@ export class Story {
   }
   private pose(){
     const i=this.index,t=this.seconds
-    direct(this.p,i,t)
+    direct(this.p,i,t,this.freeCamera,this.freeZoom)
     spotlight(metricCue(i,t))
     this.lab.classList.toggle('watch-world',i===6 && t>=chapters[6].cues[2].at-.5 && t<chapters[6].cues[3].at)
     // Dip just the illustration through darkness when the section changes.

@@ -12,7 +12,7 @@ An independent, interactive reading of Section 2 of OpenAI’s *Finite Time Blow
 
 Choose **Begin Guided Experience** to follow eight narrated chapters. Watch a single parcel escape, compare two rings in a slice and replay all ten decades in one plunge. The guide ends with the three final readings, four takeaways and links back into the lab.
 
-Choose a chapter from the playback bar, or pause at any time. Drag the scene, scrub the ruler or select a lab control to take over. **Resume Guide** returns to the interrupted moment. The voice and music switches work independently. Sentence captions stay visible throughout the guide, including when audio is muted or unavailable.
+Choose a chapter from the playback bar, or pause at any time. Click, drag or zoom the fluid to examine it from any angle while the narration continues. Scrub the timeline or select a lab control to pause the guide and take over. **Resume Guide** returns to the interrupted moment. The voice and music switches work independently. Sentence captions stay visible throughout the guide, including when audio is muted or unavailable.
 
 With reduced motion enabled, the cover is still and both opening buttons lead to a paused lab at the first scaling time. Choose **Guide** to start the narrated tour with discrete camera changes.
 

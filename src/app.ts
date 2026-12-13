@@ -223,17 +223,17 @@ const actions:Record<string,()=>void>={
   guide:()=>tour.toggle(), guidePause:()=>tour.toggle(),
   prevChapter:()=>tour.go(tour.index-1),nextChapter:()=>tour.go(tour.index+1),
   exitGuide:()=>{takeControl();if(lens.active)lens.dialog.close()},
-  voice:()=>audio.toggleVoice(tour.active),music:()=>audio.toggleMusic(tour.active),
+  voice:()=>{audio.toggleVoice(tour.active);soundtrack(true)},music:()=>{audio.toggleMusic(tour.active);soundtrack(true)},
   finish:complete,closeEnd:complete,replayGuide:()=>{complete();tour.go(0)},
   finalMath:()=>{complete();openMath()},
   world:()=>p.camera('world'),ride:()=>p.camera('ride'),inset:()=>p.swap(),
   volume:()=>p.switchMode('volume'),horizontal:()=>p.switchMode('horizontal'),vertical:()=>p.switchMode('vertical'),
-  in:()=>p.zoom(1.22),out:()=>p.zoom(1/1.22),home:()=>p.resetCamera(),
+  in:()=>{tour.inspect(true);p.zoom(1.22)},out:()=>{tour.inspect(true);p.zoom(1/1.22)},home:()=>{p.resetCamera();tour.resetView()},
   captions:()=>{p.captions=!p.captions}, full:fullscreen,
   follow:()=>p.follow(),target:openLens,lens:openLens,math:openMath,
   clear:()=>{p.scene.probes=[]},
 }
-const guideActions=new Set(['guide','guidePause','play','music','voice','prevChapter','nextChapter','exitGuide','full'])
+const guideActions=new Set(['guide','guidePause','play','music','voice','prevChapter','nextChapter','exitGuide','full','in','out','home','captions'])
 function invoke(name:string) {
   if(tour.active && !guideActions.has(name))takeControl()
   if(name==='guide' && !tour.active && lab.classList.contains('focus-mode')){
@@ -281,9 +281,11 @@ range.onkeydown=e=>{
     change()
   }
 }
-byId('surface').addEventListener('pointerdown',takeControl)
-byId('surface').addEventListener('wheel',takeControl,{passive:true})
-gestures(byId('surface'),p,()=>frame,change,openLens)
+gestures(byId('surface'),p,()=>frame,change,openLens,{
+  onRotate:()=>tour.inspect(false),
+  onZoom:()=>tour.inspect(true),
+  allowRing:()=>!tour.active,
+})
 byId('probes').addEventListener('click',()=>change())
 const shortcuts: Record<string,string> = {
   ' ':'play','1':'volume','2':'vertical','3':'horizontal',
@@ -317,14 +319,16 @@ document.addEventListener('keydown', e=>{
   }
   if(key.startsWith('arrow')){
     e.preventDefault()
-    takeControl()
     const dx=key==='arrowright'?1:key==='arrowleft'?-1:0
     const dy=key==='arrowup'?1:key==='arrowdown'?-1:0
     if(p.scene.mode==='horizontal'){
       if(p.scene.probes.length>=2)p.scene.probes=[]
       const r=dx<0?.28:dx>0?.92:dy>0?.65:1.45
       p.scene.probes.push({r,angle:dx<0?2.62:dx>0?-.38:dy>0?Math.PI/2:-Math.PI/2})
-    }else p.rotate(dx*15,dy*15)
+    }else {
+      tour.inspect(false)
+      p.rotate(dx*15,dy*15)
+    }
     change()
   }
 })

@@ -172,3 +172,30 @@ test('plunge guides are fixed world distances and expand continuously in Ride on
   assert.deepEqual(scaleRings(view(s,{mode:'horizontal'})),[])
   assert.deepEqual(scaleRings(view(s,{camera:'world'},true)),[])
 })
+
+test('examining the fluid keeps the viewer camera angle and zoom while the director advances',()=>{
+  const p=new Playback(false)
+  const f=p.scene
+  direct(p,1,3)
+  p.rotate(90,-40)
+  p.zoom(1.5)
+  const {yaw,pitch,rideZoom}=f
+  direct(p,1,9,true,true)
+  assert.equal(f.yaw,yaw)
+  assert.equal(f.pitch,pitch)
+  assert.equal(f.rideZoom,rideZoom)
+  assert.equal(f.s,LN10)
+  direct(p,2,7)
+  assert.equal(f.camera,'world')
+  p.zoom(1.6)
+  const wz=f.worldZoom
+  direct(p,2,8.5,true,true)
+  assert.equal(f.worldZoom,wz)
+  direct(p,6,12)
+  p.rotate(-60,30)
+  const plungeYaw=f.yaw, plungePitch=f.pitch
+  direct(p,6,15,true,true)
+  assert.equal(f.yaw,plungeYaw)
+  assert.equal(f.pitch,plungePitch)
+  assert(f.s>0)
+})
