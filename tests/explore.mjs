@@ -258,10 +258,16 @@ async function clearAfterStart(page,press){
   await clearControls(page)
 }
 async function keyboard(page){
-  const key=async k=>{await page.keyboard.press(k);await wait(page,130)}
+  const key=async k=>{
+    await page.keyboard.press(k)
+    // The app renders key events on its next frame, which can be slow in CI.
+    await page.evaluate(()=>new Promise(requestAnimationFrame))
+  }
   await key('Enter')
   await phase(page,'paused')
   await key('d')
+  await page.locator('#compareNote').waitFor({state:'visible'})
+  assert.equal(await digits(page),1)
   assert.deepEqual(await page.locator('.ratio').allTextContents(),['0.316×','3.22×','0.334×'])
   await key('v')
   assert.equal(await attr(page,'#world'),'true')
