@@ -68,7 +68,8 @@ h1 em{font-weight:350;letter-spacing:-.022em}
  #begin{min-height:46px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+ /* Even a tiny duration transitions inherited text sizes for a frame in WebKit. */
+ *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
 /* The field occupies the screen. Interface elements float outside the core. */

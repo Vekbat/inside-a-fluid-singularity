@@ -388,6 +388,24 @@ async function rotate(page,next){
     return ink.width===width*devicePixelRatio && ink.height===height*devicePixelRatio
   },next)
 }
+async function reducedStep(page,press){
+  await press('begin')
+  // A settled screenshot misses the first two frames when the heading changes.
+  const gaps=await page.evaluate(async()=>{
+    const heading=document.querySelector('#meters .kicker')
+    const note=document.getElementById('compareNote')
+    document.getElementById('step').click()
+    const frames=[]
+    for(let i=0;i<3;i++){
+      await new Promise(requestAnimationFrame)
+      const a=heading.getBoundingClientRect(), b=note.getBoundingClientRect()
+      frames.push(a.width && b.width ? b.left-a.right : null)
+    }
+    return frames
+  })
+  assert(gaps.every(gap=>gap!==null && gap>0),'Reduced-motion step obscured a label. Gaps in pixels: '+JSON.stringify(gaps))
+  assert.deepEqual(await page.locator('.ratio').allTextContents(),['0.316×','3.22×','0.334×'])
+}
 async function focusProbes(page,press){
   // Exercise the app's fallback on phones without element fullscreen.
   await page.evaluate(()=>{document.documentElement.requestFullscreen=undefined})
@@ -544,6 +562,7 @@ try{
  await verify('duo-probes',webkit,{width:382,height:580},probeEdges,{touch:true,reduced:true})
  await verify('duo-tracer',webkit,{width:382,height:580},tracerCameras,{touch:true,reduced:true})
  await verify('duo-focus',webkit,{width:382,height:580},focusProbes,{touch:true,reduced:true})
+ await verify('duo-motion',webkit,{width:382,height:580},reducedStep,{touch:true,reduced:true})
  for(const [width,height] of [[382,580],[594,368],[678,340],[390,844],[844,390],[320,568],[466,678],[951,669],[669,951]]){
    await verify('webkit-'+width+'x'+height,webkit,{width,height},phone,{touch:true,reduced:true})
  }
