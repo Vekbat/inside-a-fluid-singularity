@@ -4,6 +4,14 @@ export const helix = `<svg class="helix" viewBox="0 0 56 56" fill="none" aria-hi
   ${Array.from({length:7},(_,i)=> `<ellipse cx="28" cy="${10.5+i*5.72}" rx="${[22.8,19,14.7,10.9,8.1,6.7,7.8][i]}" ry="${[7.35,6.65,5.7,4.65,3.8,3.2,3.55][i]}"/>`).join('')}
   </g></svg>`
 export const icons: Record<string, string> = {
+  guide: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/>',
+  voice: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/>',
+  music: '<path d="M9 17V6l11-3v12M9 9l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>',
+  prev: '<path d="M6 6v12m12-11L9 12l9 5z" fill="currentColor"/>',
+  skip: '<path d="M18 6v12M6 7l9 5-9 5z" fill="currentColor"/>',
+  chevron: '<path d="m6 10 6 6 6-6"/>',
+  right: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
+  exit: '<path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/>',
   play: '<path fill="currentColor" stroke="none" d="M6 4.7Q6 2.9 7.7 3.9L20 11.1Q21.4 12 20 12.9L7.7 20.1Q6 21.1 6 19.3Z"/>',
   pause: '<g fill="currentColor" stroke="none"><rect x="5.7" y="4" width="4.3" height="16" rx="1.1"/><rect x="14" y="4" width="4.3" height="16" rx="1.1"/></g>',
   swap: '<path d="M5 6h15m-4-4 4 4-4 4M19 18H4m4 4-4-4 4-4"/>',

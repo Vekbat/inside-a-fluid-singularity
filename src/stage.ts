@@ -1,3 +1,4 @@
+import { END } from './model.ts'
 import { makeSeeds } from './seeds.ts'
 import { makeFlow } from './webgl.ts'
 import { drawView } from './illustration.ts'
@@ -36,22 +37,31 @@ export function stage(root: HTMLElement) {
     mainBox=focus.getBoundingClientRect()
     miniBox=inset.getBoundingClientRect()
   }
-  // Adapt only the number of faint trails, retaining every particle head,
-  // the same path table and a fixed display geometry on slower renderers.
-  let quality=1, measured=0, elapsed=0
+  // Reduce samples, never the camera scale, on slower renderers. Keep
+  // every head and all the original trajectory data at each quality level.
+  let quality=1, measured=0, elapsed=0, stalls=0, fast=0
   function render(item:SceneState,dt=0):Frame{
     if(root.dataset.mode!==item.mode) {
       root.dataset.mode=item.mode
       mainBox=focus.getBoundingClientRect()
     }
-    if(dt>0 && dt<.15 && item.mode==='volume' && quality>.32){
+    if(dt>0 && item.mode==='volume'){
+      // Cap an isolated delay's weight, but include persistent stalls. An
+      // overloaded device must be able to leave the most expensive tier.
       ++measured
-      elapsed+=dt
-      if(measured>=14){
+      elapsed+=Math.min(.09,dt)
+      if(dt>.145)++stalls
+      if(measured>=9 || measured===4 && stalls>=3){
         const cost=elapsed/measured
-        if(cost>.042) quality=Math.max(.32,quality*.032/cost)
-        measured=0
-        elapsed=0
+        if(stalls*2>=measured)quality=.23
+        else if(cost>.042)quality=Math.min(quality,Math.max(.32,quality*.032/cost))
+        const spare=cost<.022 || quality<.32 && cost<.066
+        fast=spare && quality<1 ? fast+1 : 0
+        if(fast===12){
+          quality=Math.min(1,Math.max(.32,quality*1.35))
+          fast=0
+        }
+        stalls=measured=elapsed=0
       }
     }
     const {s, previous, follow, probes, ringHover, intro} = item
@@ -64,7 +74,7 @@ export function stage(root: HTMLElement) {
       time:s+.72*(ramp*ramp*ramp*(1-ramp*.5)-.5),
     }
     const flow=layers.hidden ? null : webgl
-    flow?.draw(f,quality)
+    flow?.draw(f,s>=END || !dt?1:quality)
     pen.clearRect(0,0,width,height)
     drawView(pen,f.main,f,flow?null:bank,drawSlice)
     pen.clearRect(miniBox.x,miniBox.y,miniBox.width,miniBox.height)

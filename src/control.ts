@@ -151,7 +151,7 @@ export class Playback {
   }
 }
 
-export function gestures(surface:HTMLElement,p:Playback,frame:()=>Frame,refresh:()=>void,open:()=>void){
+export function gestures(surface:HTMLElement,p:Playback,frame:()=>Frame|undefined,refresh:()=>void,open:()=>void){
   type XY={x:number,y:number}
   const pointers=new Map<number,XY>()
   const span=()=>{
@@ -180,7 +180,9 @@ export function gestures(surface:HTMLElement,p:Playback,frame:()=>Frame,refresh:
     const prev=pointers.get(e.pointerId)
     const point={x:e.clientX,y:e.clientY}
     if(!prev){
-      if(e.pointerType==='mouse') hover(insideRing(frame().main,point.x,point.y,ANNULUS))
+      // The cover can release the pointer before the lab's first RAF.
+      const v=frame()?.main
+      if(v && e.pointerType==='mouse') hover(insideRing(v,point.x,point.y,ANNULUS))
       return
     }
     if(pointers.size===2){
@@ -198,7 +200,8 @@ export function gestures(surface:HTMLElement,p:Playback,frame:()=>Frame,refresh:
   surface.onpointerleave=()=>hover(false)
   surface.onpointerup=e=>{
     if(!pointers.delete(e.pointerId)||drag)return
-    const v=frame().main, x=e.clientX,y=e.clientY
+    const v=frame()?.main, x=e.clientX,y=e.clientY
+    if(!v)return
     if(insideRing(v,x,y,ANNULUS)) open()
     else if (v.mode==='horizontal'){
       if(v.radius<35) {p.scene.camera='ride';p.resetCamera()}

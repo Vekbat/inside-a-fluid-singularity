@@ -11,6 +11,9 @@ function setText(el:HTMLElement,value:string) {
 function attr(el:HTMLElement,key:string,value:string|boolean) {
   if(el.getAttribute(key)!==String(value)) el.setAttribute(key,String(value))
 }
+export function spotlight(name:'width'|'swirl'|'energy'|''){
+  attr(byId('meters'),'data-spotlight',name)
+}
 function buttonIcon(id:string,key:string,label:string,hotkey:string) {
   const el=byId(id)
   if(el.dataset.icon!==key){
@@ -89,11 +92,20 @@ export function createUi(p:Playback) {
   let probeKey=''
   let lastResult=''
   let stepKey=''
+  let lastStep:number|null=null
   byId('ticks').innerHTML=Array.from({length:SPAN+1},(_,i)=>'<span style="left:'+100*i/SPAN+'%">'+power(-i-FIRST)+'</span>').join('')
   function update(f:Frame) {
     const state=p.scene
     const {s,previous,follow,mode,camera}=state
     const started=state.intro>=1
+    if(previous!==lastStep){
+      lastStep=previous
+      if(previous!==null && !p.reduced && !root.classList.contains('guided')){
+        byId('meters').animate([
+          {filter:'brightness(1)'},{filter:'brightness(1.65)',offset:.47},{filter:'brightness(1)'}
+        ],{duration:1430,easing:'ease-in-out'})
+      }
+    }
     const ratio=previous===null ? null:scales(s-previous)
     const value=scales(s)
     attr(root,'data-mode',mode)
@@ -114,6 +126,7 @@ export function createUi(p:Playback) {
     setText(byId('insetMag'),magnification(f.inset.mag))
     rulers.forEach((el,i)=>{
       const rulerView=i===0?f.inset:f.main
+      if(!rulerView.unit)return // The inset is hidden in the fullscreen fallback.
       const bar=ruler(rulerView.unit,i===0?Math.min(46,f.inset.w*.165):window.innerWidth<800?42:71)
       const width=bar.pixels.toFixed(2)+'px'
       const child=el.firstElementChild as HTMLElement
@@ -137,6 +150,7 @@ export function createUi(p:Playback) {
     setText(byId('compareNote'),follow===null?'Ratios vs. previous step':'Outline at start')
     const hasGhost=previous!==null || follow!==null
     attr(root,'data-outline',hasGhost)
+    attr(root,'data-follow',follow!==null)
     const stepLabel=p.goal>=END-1e-8?'Back to start':p.goal>END-LN10+1e-8?'To cutoff':'10× less time left'
     if(stepKey!==stepLabel) {
       stepKey=stepLabel
@@ -162,7 +176,7 @@ export function createUi(p:Playback) {
     setText(byId('caption'),caption(p))
     attr(root,'data-probes',state.probes.length>0)
     // Announce discrete results, without reciting moving readouts on each frame.
-    const result=p.moving ? '' : p.cutoff ? 'end' : ratio ? 'step'+s : p.followComplete ? 'escape' : ''
+    const result=p.moving || root.classList.contains('guided') ? '' : p.cutoff ? 'end' : ratio ? 'step'+s : p.followComplete ? 'escape' : ''
     if(result && result!==lastResult) {
       const status=p.cutoff ? END_NOTE : ratio ?
         'Time remaining '+value.tau.toExponential(3)+'. Core width '+reading(ratio.width)+', swirl speed '+reading(ratio.swirl)+

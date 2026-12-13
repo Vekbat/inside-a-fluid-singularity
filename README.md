@@ -8,15 +8,23 @@
 
 An independent, interactive reading of Section 2 of OpenAI’s *Finite Time Blowup for Navier–Stokes*. The numbers are normalized scaling predictions. The moving dots illustrate an approximate velocity field. This visualization does not solve the full equations or verify the proof.
 
-## Try it in a minute
+## Take the three-minute tour
 
-1. **Take one step.** Choose **Set the fluid in motion**, then **10× less time left**. The arrows compare the readings with the previous step. The dashed outline shows the previous size.
+Choose **Begin Guided Experience** to follow eight narrated chapters. Watch a single parcel escape, compare two rings in a slice and replay all ten decades in one plunge. The guide ends with the three final readings, four takeaways and links back into the lab.
+
+Choose a chapter from the playback bar, or pause at any time. Drag the scene, scrub the ruler or select a lab control to take over. **Resume Guide** returns to the interrupted moment. The voice and music switches work independently. Sentence captions stay visible throughout the guide, including when audio is muted or unavailable.
+
+With reduced motion enabled, the cover is still and both opening buttons lead to a paused lab at the first scaling time. Choose **Guide** to start the narrated tour with discrete camera changes.
+
+## Explore the lab
+
+1. **Take one step.** Choose **Explore the Lab**, then **10× less time left**. The arrows compare the readings with the previous step. The dashed outline shows the previous size.
 2. **Swap cameras.** Tap the small view and drag **Time remaining**. **World view** holds its ruler fixed. **Ride the core** magnifies every direction equally. Watch the crosshair when the core slips below a pixel.
 3. **Follow a tracer.** The bright parcel escapes while the fast region keeps shrinking. Drag back along the same flight. Try it again with captions off.
 4. **Take a slice.** In **Vertical**, follow the flow in from the sides and out through both ends. In **Horizontal**, tap two radii to compare how often they circle the axis. A third tap starts a new pair.
 5. **Inspect the ring.** The main clock slows to one eighth speed if it was running. Follow the ripple through growth and damping. Compare the two families, then choose **Average around the ring**. Alternating motions can cancel while carrying momentum in a preferred direction.
 
-On a phone, **Tracer**, **Ring** and **Σ** open the tracer, lens and math drawer. Drag to orbit and pinch to zoom. On desktop, drag and use the scroll wheel. With reduced motion enabled, the experience starts paused at the first scaling time.
+On a phone, **Tracer**, **Ring** and **Σ** open the tracer, lens and math drawer. Drag to orbit and pinch to zoom. On desktop, drag and use the scroll wheel. The free lab starts without music. Enable it with the musical note. The microphone sets the guide’s voice preference.
 
 ## Why the energy falls
 
@@ -54,14 +62,15 @@ npm start
 
 Open [the local preview](http://127.0.0.1:4173/) and stop the server with Ctrl+C. Set `PORT` to change the port. To test on a phone on the same trusted Wi-Fi, run `npm run phone` and use the address it prints.
 
-**Offline copy.** Run `npm run build` and save the generated `index.html`. Open it directly in a modern desktop browser. It contains the code, shaders, fonts and notices. Only the paper links need internet access. Three.js draws the trails with WebGL 2, with a Canvas 2D fallback using the same trajectory tables.
+**Offline copy.** Run `npm run build` and save the generated `index.html`. Open it directly in a modern desktop browser. It contains the code, shaders, fonts, narration, captions and notices. Only the paper links need internet access. Web Audio synthesizes the stereo score locally. Three.js renders the sheets and trails with WebGL 2 and a four-stage bloom pass. The Canvas 2D fallback uses the same trajectory tables. In Ride the core, thin circles mark fixed world distances. The paired bright ticks identify full decades of remaining time.
 
 <details>
 <summary>Keyboard controls</summary>
 
 | Key | Action |
 | --- | --- |
-| Enter or Space on the opening | Start |
+| Enter or Space on the opening | Begin the guide, or activate the focused button |
+| G · N · U | Start, pause or resume the guide · toggle guide voice · toggle music |
 | Space | Play, pause or activate the focused button |
 | D · V · T | Step · swap cameras · follow a tracer |
 | 1 · 2 · 3 | 3D · vertical · horizontal |
@@ -72,7 +81,7 @@ Open [the local preview](http://127.0.0.1:4173/) and stop the server with Ctrl+C
 | R · M · C · F | Ring · math · captions · full view |
 | Left or right in the lens | Change pulse stage |
 | A · V in the lens | Average · switch projection |
-| Esc | Close the current panel |
+| Esc | Close the current panel or exit the guide |
 
 </details>
 
@@ -82,4 +91,4 @@ Start with [the contributor guide](CONTRIBUTING.md) for a source map, scientific
 
 ## License
 
-Original code and artwork © 2026 Vekbat, released under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY.md) for the bundled libraries and fonts.
+Original code and artwork © 2026 Vekbat, released under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY.md) for the bundled libraries, fonts and synthetic narration.

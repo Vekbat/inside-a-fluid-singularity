@@ -21,10 +21,12 @@ export function pulseAt(time:number) {
 export type Pulse=ReturnType<typeof pulseAt>
 export type Family=1|-1
 
-export function oscillation(pulse:Pulse, family:Family, radial:number, azimuth:number, height:number){
+export function wavePhase(pulse:Pulse, family:Family, radial:number, azimuth:number, height:number){
   const frequency=family===1?16:19
-  const phase=frequency*(azimuth-pulse.angle) + 2*Math.PI*pulse.waveCount*radial - family*height*5.8
-  return Math.sin(phase)
+  return frequency*(azimuth-pulse.angle) + 2*Math.PI*pulse.waveCount*radial - family*height*5.8
+}
+export function oscillation(pulse:Pulse, family:Family, radial:number, azimuth:number, height:number){
+  return Math.sin(wavePhase(pulse,family,radial,azimuth,height))
 }
 export function components(signed:number,family:Family){
   return {radial:signed,around:(family===1?.86:1.04)*signed,along:(family===1?.68:-.83)*signed}

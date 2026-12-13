@@ -11,15 +11,15 @@ test('highlighted trail passes through the parcel’s earlier world positions', 
   for (const start of [0, 7.4, END - FOLLOW_DURATION]) {
     for (const pitch of [0, DEFAULT.pitch, -.93, 1.48]) {
       for (const camera of ['world','ride']) {
-        for (const elapsed of [.17, .53, 1.1, 1.66, FOLLOW_DURATION]) {
+        for (const elapsed of [.17, .53, 1.1, 1.66, FOLLOW_DURATION]) for (const exposure of [.53,.74,.95]) {
           const now = view({camera,pitch,worldZoom:Math.exp(.5*start)},start+elapsed)
-          const trail = followTrail(now,start,elapsed)
+          const trail = followTrail(now,start,elapsed,exposure)
           assert(trail.length > 1)
           // Freeze this camera's scale and rewind the entire scene. Each earlier
           // head must coincide with the corresponding point on the current trail.
           const fixed = {camera:'world',pitch,worldZoom:now.mag}
           for (const [i,point] of trail.entries()) {
-            const t = elapsed - Math.min(.53,elapsed)*i/(trail.length-1)
+            const t = elapsed - Math.min(exposure,elapsed)*i/(trail.length-1)
             const earlier = view(fixed,start+t)
             const head = followPosition(earlier,start,t)
             const error = Math.hypot(point.x-head.x,point.y-head.y)

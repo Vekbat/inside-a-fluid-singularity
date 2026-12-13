@@ -11,9 +11,10 @@ const make = (entry, options = {}) => build({
 }).then(bundle => bundle.outputFiles[0].text)
 const [html, js, css, ...licenses] = await Promise.all([
   read('src/shell.html'),
-  make('app.ts', { format: 'iife' }),
+  make('app.ts', { format: 'iife', loader: { '.mp3': 'dataurl' } }),
   make('style.css', { loader: { '.woff2': 'dataurl' } }),
   read('LICENSE'),
+  'Synthetic narration: Microsoft en-GB-RyanNeural. Original script, synthesized with edge-tts 7.4.2 and embedded for offline use.',
   ...['three', '@fontsource-variable/newsreader', '@fontsource-variable/dm-sans', '@fontsource/ibm-plex-mono']
     .map(async name => name + '\n' + await read('node_modules/' + name + '/LICENSE')),
 ])

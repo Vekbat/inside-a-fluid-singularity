@@ -13,7 +13,7 @@ try{
  await page.evaluate(()=>document.fonts.ready)
  await mkdir('test-output',{recursive:true})
  if(action!=='cover'){
-   await page.locator('#begin').click()
+   await page.locator('#exploreFree').click()
    await page.waitForTimeout(4150)
    if(action!=='moving') await page.keyboard.press('Space')
    for (const id of action.split(',')) {

@@ -1,0 +1,254 @@
+[
+  {
+    "title": "The Million-Dollar Mystery",
+    "seconds": 20.736,
+    "cues": [
+      {
+        "at": 0.1,
+        "text": "Watch a ribbon of honey fold onto a spoon."
+      },
+      {
+        "at": 3.089,
+        "text": "Like water, or the air you breathe, honey is a fluid."
+      },
+      {
+        "at": 6.999,
+        "text": "The Navier–Stokes equations describe how fluids move."
+      },
+      {
+        "at": 10.896,
+        "text": "Here’s the million-dollar question."
+      },
+      {
+        "at": 13.322,
+        "text": "Start with still fluid and give it a smooth push."
+      },
+      {
+        "at": 16.704,
+        "text": "Could its speed grow beyond every limit before the clock strikes one?"
+      }
+    ]
+  },
+  {
+    "title": "The Impossible Paradox",
+    "seconds": 17.376,
+    "cues": [
+      {
+        "at": 0.1,
+        "text": "Watch the golden core."
+      },
+      {
+        "at": 2.182,
+        "text": "Let’s leave just a tenth of the time on the clock."
+      },
+      {
+        "at": 5.258,
+        "text": "The dashed outline marks its old size."
+      },
+      {
+        "at": 8.261,
+        "text": "It’s a third as wide, and the fluid spins over three times as fast."
+      },
+      {
+        "at": 13.003,
+        "text": "Yet the core has lost two thirds of its energy."
+      },
+      {
+        "at": 16.079,
+        "text": "How?"
+      }
+    ]
+  },
+  {
+    "title": "The Secret of the Shrinking Stage",
+    "seconds": 27.528,
+    "cues": [
+      {
+        "at": 0.1,
+        "text": "Take another step."
+      },
+      {
+        "at": 1.913,
+        "text": "In World view, watch the space the core occupies."
+      },
+      {
+        "at": 5.675,
+        "text": "Barely three percent of that volume remains."
+      },
+      {
+        "at": 8.837,
+        "text": "Now ride the core, and we zoom in with it."
+      },
+      {
+        "at": 12.207,
+        "text": "Energy of motion depends on how much fluid moves, and on speed squared."
+      },
+      {
+        "at": 17.048,
+        "text": "That’s speed multiplied by itself."
+      },
+      {
+        "at": 19.952,
+        "text": "It grows more than tenfold, yet the volume shrinks even faster."
+      },
+      {
+        "at": 24.278,
+        "text": "Again, only a third of the energy remains."
+      }
+    ]
+  },
+  {
+    "title": "Hitch a Ride on a Single Drop",
+    "seconds": 15.84,
+    "cues": [
+      {
+        "at": 0.1,
+        "text": "Is a single drop trapped here forever?"
+      },
+      {
+        "at": 2.771,
+        "text": "Follow the bright dot."
+      },
+      {
+        "at": 4.695,
+        "text": "It spirals in, whips through the golden throat, then shoots up the jet."
+      },
+      {
+        "at": 9.4,
+        "text": "The core shrinks behind it."
+      },
+      {
+        "at": 11.594,
+        "text": "The fast region stays in place while fresh fluid passes through."
+      }
+    ]
+  },
+  {
+    "title": "Slicing Open the Hourglass",
+    "seconds": 19.704,
+    "cues": [
+      {
+        "at": 0.1,
+        "text": "Slice the vortex down the middle."
+      },
+      {
+        "at": 2.709,
+        "text": "Fluid streams in from both sides."
+      },
+      {
+        "at": 5.614,
+        "text": "It can’t pile up, so it escapes through two jets."
+      },
+      {
+        "at": 9.351,
+        "text": "Now look straight down."
+      },
+      {
+        "at": 11.521,
+        "text": "For each lap at point B, the inner layer at point A makes over five."
+      },
+      {
+        "at": 16.275,
+        "text": "Right on the axis, there’s no swirl at all."
+      }
+    ]
+  },
+  {
+    "title": "The Hidden Ripples at the Edge",
+    "seconds": 24.072,
+    "cues": [
+      {
+        "at": 0.1,
+        "text": "At the edge, fast fluid slides past slower fluid."
+      },
+      {
+        "at": 3.996,
+        "text": "That difference feeds a tiny ripple until it grows."
+      },
+      {
+        "at": 7.464,
+        "text": "Viscosity, the fluid’s internal friction, smooths it away."
+      },
+      {
+        "at": 11.802,
+        "text": "Here are two families of ripples."
+      },
+      {
+        "at": 14.4,
+        "text": "Average their motion around the ring."
+      },
+      {
+        "at": 16.962,
+        "text": "They move equal amounts in and out, but the outward flow carries extra spin."
+      },
+      {
+        "at": 21.729,
+        "text": "That helps balance momentum."
+      }
+    ]
+  },
+  {
+    "title": "The Plunge Toward Zero",
+    "seconds": 24.408,
+    "cues": [
+      {
+        "at": 0.1,
+        "text": "Back at the start, watch the clock."
+      },
+      {
+        "at": 2.893,
+        "text": "Every tick leaves a tenth as much time."
+      },
+      {
+        "at": 5.957,
+        "text": "In World view, the core disappears into the crosshair."
+      },
+      {
+        "at": 9.707,
+        "text": "We’re diving in, magnifying it one hundred thousand times."
+      },
+      {
+        "at": 14.008,
+        "text": "The swirl now runs at about a hundred and twenty thousand times its starting speed."
+      },
+      {
+        "at": 19.143,
+        "text": "Less than zero point zero zero two percent of the core’s original energy remains."
+      }
+    ]
+  },
+  {
+    "title": "Frozen on the Precipice",
+    "seconds": 22.632,
+    "cues": [
+      {
+        "at": 0.1,
+        "text": "We’ve stopped a trillionth of a time unit short."
+      },
+      {
+        "at": 3.273,
+        "text": "Imagine taking those steps forever."
+      },
+      {
+        "at": 6.067,
+        "text": "Speed grows without bound in a finite time."
+      },
+      {
+        "at": 9.474,
+        "text": "That’s a singularity."
+      },
+      {
+        "at": 11.521,
+        "text": "Yet the energy of the whole fluid stays finite."
+      },
+      {
+        "at": 14.866,
+        "text": "The paths you saw illustrate a mathematical prediction."
+      },
+      {
+        "at": 18.371,
+        "text": "In the limit, the fastest region holds vanishingly little energy."
+      }
+    ]
+  }
+]

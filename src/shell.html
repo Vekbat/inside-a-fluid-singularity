@@ -23,6 +23,12 @@
       <button id="world" aria-pressed="false">World view</button><button id="ride" aria-pressed="true">Ride the core</button>
     </div>
     <div class="header-tools">
+      <div id="guideTools">
+        <button id="guide" title="Guide (G)" aria-keyshortcuts="G"><span data-icon="guide"></span><span id="guideLabel">Guide</span></button>
+        <button id="exitGuide" hidden title="Exit to Lab (Esc)" aria-label="Exit to Lab"><span data-icon="exit"></span><span>Exit to Lab</span></button>
+        <button id="voice" class="sound square" title="Guide voice-over (N)" aria-keyshortcuts="N" aria-label="Voice-over" aria-pressed="true" data-icon="voice"></button>
+        <button id="music" class="sound square" title="Music (U)" aria-keyshortcuts="U" aria-label="Music" aria-pressed="false" data-icon="music"></button>
+      </div>
       <button id="captions" aria-label="Captions" title="Toggle captions (C)" aria-pressed="true" class="square" data-icon="cc"></button>
       <button id="full" aria-label="Full screen" title="Full screen (F)" class="square" data-icon="full"></button>
       <button id="math" aria-label="Show the math" title="Show the math (M)" aria-haspopup="dialog"><span data-icon="math"></span><span class="math-label">Show the math</span></button>
@@ -52,6 +58,27 @@
   </aside>
   <div id="probes" hidden></div>
   <div id="captionArea"><div id="caption"></div></div>
+  <div id="energyLesson" hidden>
+    <div class="factors">
+      <div>Volume<i aria-hidden="true"></i><b id="volumeShare"></b></div>
+      <div><span>×</span> Speed²<i aria-hidden="true"></i><b id="speedSquared"></b></div>
+      <div><span>≈</span> Core energy<i aria-hidden="true"></i><b id="energyShare"></b></div>
+    </div>
+    <strong id="energyProof"></strong>
+    <small>Relative to the previous step</small>
+  </div>
+  <div id="cinema">
+    <div id="subtitle" role="status" aria-atomic="true" hidden></div>
+    <div id="guideDock" role="group" aria-label="Guided experience" hidden>
+      <button id="prevChapter" class="square" title="Previous chapter" aria-label="Previous chapter" data-icon="prev"></button>
+      <button id="guidePause" class="square" aria-label="Pause guide" data-icon="pause"></button>
+      <button id="nextChapter" class="square" title="Next chapter" aria-label="Next chapter" data-icon="skip"></button>
+      <label id="chapterPicker">
+        <span id="chapterNo"></span><span id="chapterName"></span><span data-icon="chevron"></span>
+        <select aria-label="Choose chapter" id="chapters"></select>
+      </label>
+    </div>
+  </div>
   <div id="zoom">
     <div id="main-scale"><span class="measure"><i></i><span></span></span><span id="magnification">1.00×</span></div>
     <div class="zoom-tools">
@@ -90,7 +117,12 @@
     <div class="eyebrow"><span></span>Navier–Stokes<span></span></div>
     <h1 id="title">Inside a Fluid <em>Singularity</em></h1>
     <p>How can a vortex spin ever faster and hold less energy?</p>
-    <button id="begin" class="primary" type="button"><span data-icon="play"></span>Set the fluid in motion</button>
+    <div class="cover-actions">
+      <button id="begin" class="primary" type="button" aria-label="Begin Guided Experience" aria-describedby="duration">
+        <span data-icon="play"></span><span>Begin Guided Experience<small id="duration">With voice-over &amp; music · ~3 min</small></span>
+      </button>
+      <button id="exploreFree" type="button"><span data-icon="orbit"></span>Explore the Lab</button>
+    </div>
     <noscript>Enable JavaScript to explore the flow.</noscript>
   </div>
 </section>
@@ -124,7 +156,8 @@
     <h3>Which parts are illustrative?</h3>
     <p><strong>Geometry.</strong> Figure 1 supplies the inward spiral and the two exits along the axis. A small upward bias shifts the dividing layer below the middle. The dotted band marks the annulus. A dashed outline after a step recalls the previous size. The outline is a guide to scale.</p>
     <p><strong>Motion.</strong> The paths are integrated through an approximate, incompressible velocity field. They illustrate the geometry without solving the paper’s full equations. The dots sample the field and are replenished as they leave. The bright tracked dot follows one parcel. The slices show motion projected into each plane.</p>
-    <p><strong>Speed.</strong> Blue to amber compares speed to the current core’s characteristic speed. A slower color can still represent very fast motion later. The clock slows with the time remaining so you can see each turn.</p>
+    <p><strong>Light and scale.</strong> The translucent sheets follow profiles from the same illustrative field. The widening circles in Ride the core are fixed scale guides passing through the frame as the camera zooms. Glow, atmospheric light and the brightening jets are artistic cues.</p>
+    <p><strong>Speed.</strong> Blue to white-gold on the trails compares speed to the current core’s characteristic speed. A slower color can still represent very fast motion later. The clock slows with the time remaining so you can see each turn.</p>
     <p><strong>Rulers.</strong> R₀ is the radius at the start of the scaling display. Magnification is relative to the initial framing of each viewport. Following a tracer starts in World view, with the scale fixed as time runs. Switch to Ride the core to zoom in equally in every direction as the core shrinks.</p>
     <p><strong>Horizontal slice.</strong> R is the current core radius. For x = r/R, the illustrative turn rate relative to its limit near the axis is 1 / [1 + (x/0.32)²]. Tangential speed is radius times angular speed and is zero on the axis. The swirl column compares it to its peak in this plane.</p>
     <h3>Why the pulses matter</h3>
@@ -134,6 +167,7 @@
     <h3>Controls</h3>
     <p>Drag to orbit, pinch or scroll to zoom. Tap the small view to swap cameras. Tap the glowing ring for pulses. Tap two points in the horizontal slice, then tap again to start a new pair.</p>
     <dl class="keys">
+      <dt>G · N · U</dt><dd>Start, pause or resume the guide · guide voice-over · music</dd>
       <dt>Space</dt><dd>Play or pause</dd>
       <dt>V · 1 · 2 · 3</dt><dd>Swap views · 3D · vertical · horizontal</dd>
       <dt>Arrows</dt><dd>Orbit, place probes or move the focused time slider</dd>
@@ -156,6 +190,7 @@
 <dialog id="pulse" aria-labelledby="pulseTitle">
   <div class="dialog-head">
     <div><div class="kicker" id="lensLabel">Magnified · schematic</div><h2 id="pulseTitle">Inside the <em>ring</em></h2></div>
+    <div id="pulseTools"></div>
     <div id="pulseViews" class="segment" role="group" aria-label="Direction of magnification">
       <button id="fromTop" aria-pressed="true">Top view</button><button id="fromSide" aria-pressed="false">Side view</button>
     </div>
@@ -177,6 +212,7 @@
       </div>
       <button id="average" role="switch" aria-checked="false"><span class="toggle"></span>Average around the ring</button>
     </div>
+    <div id="pulseStory"></div>
     <div class="pulse-copy" aria-live="polite">
       <p id="pulseCaption"></p>
       <p id="pulseNote"></p>
@@ -184,6 +220,30 @@
   </div>
 </dialog>
 
+<dialog id="epilogue" aria-labelledby="finalTitle">
+  <div class="afterword" tabindex="0">
+    <button class="square close" aria-label="Close epilogue" data-icon="cross" id="closeEnd"></button>
+    <div class="kicker"><span data-helix></span>At the cutoff &nbsp;·&nbsp; 10⁻¹²</div>
+    <h2 id="finalTitle">What You Just <em>Experienced</em></h2>
+    <div class="final-stats" role="group" aria-label="At the cutoff compared with the start, rounded">
+      <div><b id="narrower"></b> narrower</div>
+      <div><b id="faster"></b> faster</div>
+      <div><b id="remainingEnergy"></b> core energy</div>
+    </div>
+    <ol>
+      <li><span data-icon="orbit"></span><div><strong>Speed can grow without bound.</strong><p>In this model, speed grows beyond every limit in a finite time. That’s a singularity. We stopped just short.</p></div></li>
+      <li><span data-icon="tracer"></span><div><strong>A drop can escape.</strong><p>Fluid spirals in from both sides and leaves through two jets. Fresh fluid replaces the drop you followed.</p></div></li>
+      <li><span data-icon="ring"></span><div><strong>Hidden ripples carry spin outward.</strong><p>At the edge, fast fluid slides past slower fluid. That difference feeds tiny ripples that help balance momentum.</p></div></li>
+      <li><span data-icon="volume"></span><div><strong>The shrinking core holds less energy.</strong><p>Volume falls faster than speed squared rises. Core energy tends to zero while the whole fluid’s energy stays finite.</p></div></li>
+    </ol>
+    <p class="scope">The figures compare the cutoff with the start using normalized scaling predictions from Section 2. The paths are illustrations. They don’t solve the equations or verify the proof.</p>
+  </div>
+  <div class="final-actions">
+    <button id="finish" class="primary" autofocus>Explore the Lab Freely<span data-icon="right"></span></button>
+    <button id="replayGuide"><span data-icon="reset"></span>Replay Journey</button>
+    <button id="finalMath"><span data-icon="math"></span>Show the Math</button>
+  </div>
+</dialog>
 <!--APP-->
 <!--LICENSES-->
 </body>

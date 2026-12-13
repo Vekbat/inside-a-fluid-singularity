@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { chromium, webkit } from 'playwright'
 import { serve } from '../tools/preview.mjs'
 import { once } from 'node:events'
-import { canvasTrails, webgl } from './rendering.mjs'
+import { canvasTrails, webgl, rgba, optics } from './rendering.mjs'
+import { journey, silentClock, audioGuide, listen, takeover, touchGuide, lensMotion, freeCadence } from './guided.mjs'
 const dir=fileURLToPath(new URL('../test-output/',import.meta.url))
 await mkdir(dir,{recursive:true})
 const server=serve(0)
@@ -23,7 +24,7 @@ const read=(page,selector)=>page.locator(selector).textContent()
 const attr=(page,selector,key='aria-pressed')=>page.locator(selector).getAttribute(key)
 const digits=async page=>Number(await page.locator('#remaining').inputValue())
 const phase=(page,phase,timeout=9000)=>page.waitForSelector('#lab[data-phase="'+phase+'"]',{timeout})
-async function verify(label,engine,view,fn,{touch=false,reduced=false,file=false,fallback=false}={}){
+async function verify(label,engine,view,fn,{touch=false,reduced=false,file=false,fallback=false,setup}={}){
   if(process.argv[2]&&!label.includes(process.argv[2]))return
   const browser=await engine.launch()
   const issues=[]
@@ -38,13 +39,14 @@ async function verify(label,engine,view,fn,{touch=false,reduced=false,file=false
     HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:get.call(this,type,...args)}
   })
   try{
+    if(setup)await setup(page)
     await page.goto(file?standalone:url)
     await page.evaluate(()=>document.fonts.ready)
     const press=async id=>{
       await page.locator('#'+id)[touch?'tap':'click']()
       await wait(page,110)
     }
-    const details=await fn(page,press)
+    const details=await fn(page,press,clearControls)
     assert.deepEqual(issues,[])
     report.push({label,ok:true,...details})
     console.log('PASS',label)
@@ -58,7 +60,7 @@ async function verify(label,engine,view,fn,{touch=false,reduced=false,file=false
 async function clearControls(page){
   const problems=await page.evaluate(()=>{
     const root=document.querySelector('dialog[open]')||document.querySelector('#lab')
-    const elements=[...root.querySelectorAll('button,input')]
+    const elements=[...root.querySelectorAll('button,input,select')]
     const result=[]
     for(const el of elements){
       const r=el.getBoundingClientRect()
@@ -95,11 +97,14 @@ async function twoPoints(page,touch=false) {
 }
 async function desktop(page,press){
   assert.equal(await page.title(),'Inside a Fluid Singularity')
-  assert.equal(await page.getByRole('button').count(),1)
+  assert.equal(await page.getByRole('button').count(),2)
   const a=await snap(page,'opening')
-  await wait(page,200)
-  assert(a.equals(await snap(page,'static')),'Still field changed before start')
-  await page.getByRole('button',{name:'Set the fluid in motion'}).click()
+  await wait(page,265)
+  assert(!a.equals(await snap(page,'living')),'Cover caustics should move before start')
+  await page.getByRole('button',{name:'Explore the Lab'}).click()
+  await phase(page,'playing')
+  assert.equal(await attr(page,'#lab','data-guide'),'off')
+  await press('restart')
   await phase(page,'opening')
   assert.equal(await read(page,'#energy'),'—')
   await phase(page,'playing')
@@ -249,8 +254,9 @@ async function desktop(page,press){
   await press('step')
   assert.equal(await digits(page),0)
   await press('titleButton')
-  assert.equal(await page.getByRole('button').count(),1)
-  await clearAfterStart(page,press)
+  assert.equal(await page.getByRole('button').count(),2)
+  await press('exploreFree')
+  await clearControls(page)
 }
 async function clearAfterStart(page,press){
   await press('begin')
@@ -258,6 +264,9 @@ async function clearAfterStart(page,press){
   await clearControls(page)
 }
 async function keyboard(page){
+  const still=await snap(page,'static')
+  await wait(page,250)
+  assert(still.equals(await snap(page,'still-reduced')),'Reduced-motion cover must stay static')
   const key=async k=>{
     await page.keyboard.press(k)
     // The app renders key events on its next frame, which can be slow in CI.
@@ -312,7 +321,7 @@ async function keyboard(page){
   assert.equal(await read(page,'#tau'),'10⁻¹²')
 }
 async function sequence(page,press){
-  await press('begin')
+  await press('exploreFree')
   await phase(page,'playing')
   const box=await page.locator('#focus').boundingBox()
   const r=Math.min(box.width/3.48,box.height/3.87)
@@ -350,6 +359,13 @@ async function phone(page,press){
   await press('world')
   const bar=await read(page,'#magnification')
   const track=await page.locator('#remaining').boundingBox()
+  const {width,height}=page.viewportSize()
+  if(width<=610 && width>height){
+    await page.touchscreen.tap(track.x+track.width-2,track.y+track.height*.5)
+    await phase(page,'cutoff')
+    assert.equal(await digits(page),10,'A tap at the end of the track should reach the cutoff')
+    assert.equal(await attr(page,'#world'),'true')
+  }
   await page.touchscreen.tap(track.x+8+(track.width-16)*.65,track.y+track.height*.5)
   await wait(page,180)
   assert(Math.abs(await digits(page)-6.5)<.2,'tap to scrub')
@@ -569,11 +585,18 @@ try{
  await verify('duo-tracer',webkit,{width:382,height:580},tracerCameras,{touch:true,reduced:true})
  await verify('duo-focus',webkit,{width:382,height:580},focusProbes,{touch:true,reduced:true})
  await verify('duo-motion',webkit,{width:382,height:580},reducedStep,{touch:true,reduced:true})
- for(const [width,height] of [[382,580],[594,368],[678,340],[390,844],[844,390],[320,568],[466,678],[951,669],[669,951]]){
+ for(const [width,height] of [[382,580],[594,368],[678,340],[390,844],[844,390],[320,568],[480,320],[466,678],[951,669],[669,951]]){
    await verify('webkit-'+width+'x'+height,webkit,{width,height},phone,{touch:true,reduced:true})
  }
  await verify('fallback',chromium,{width:1280,height:800},fallback,{reduced:true,fallback:true})
- await verify('webgl',chromium,{width:1280,height:800},webgl,{reduced:true})
+ await verify('webgl',chromium,{width:1280,height:800},webgl,{reduced:true,setup:optics})
+ await verify('webgl-rgba8',chromium,{width:1280,height:800},rgba,{reduced:true,setup:page=>optics(page,true)})
+ await verify('guide-journey',chromium,{width:1280,height:800},journey,{file:true,setup:silentClock})
+ await verify('guide-audio',chromium,{width:1280,height:800},audioGuide,{file:true,setup:listen})
+ await verify('free-cadence',webkit,{width:1280,height:800},freeCadence,{file:true,reduced:true,setup:listen})
+ await verify('guide-takeover',chromium,{width:1280,height:800},takeover,{file:true})
+ await verify('guide-touch',webkit,{width:390,height:844},touchGuide,{file:true,touch:true})
+ await verify('lens-motion',webkit,{width:390,height:844},lensMotion,{file:true,touch:true})
  await verify('sequence',chromium,{width:1360,height:850},sequence)
 }finally{
  server.close()

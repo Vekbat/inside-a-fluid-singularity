@@ -40,7 +40,10 @@ try {
      const r=el.getBoundingClientRect()
      point(r.x+r.width*.5,r.y+r.height*.5,t)
      el.click()
-     if(id==='begin') tip.style.display='none'
+     if(id==='exploreFree'){
+        document.getElementById('restart').click()
+        tip.style.display='none'
+      }
    }
    window.gesture=point
    window.frameAt=(t)=>{
@@ -66,7 +69,7 @@ try {
    video=spawn(process.env.FFMPEG||'ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','png','-i','pipe:0','-an','-c:v','libx264','-crf','17','-preset','fast','-vf','format=yuv420p','-movflags','+faststart',recording],{stdio:['pipe','ignore','inherit']})
    await once(video,'spawn')
  }
- const actions=new Map([[1.55,'begin'],[7.3,'follow'],[16.47,'step'],[19.53,'vertical'],[19.68,'play'],[22.05,'horizontal'],[26.26,'volume'],[26.95,'target'],[39.55,'average'],[43,'closePulse']].map(([t,id])=>[at(t),id]))
+ const actions=new Map([[1.55,'exploreFree'],[7.3,'follow'],[16.47,'step'],[19.53,'vertical'],[19.68,'play'],[22.05,'horizontal'],[26.26,'volume'],[26.95,'target'],[39.55,'average'],[43,'closePulse']].map(([t,id])=>[at(t),id]))
  const keep=new Set([0,2.25,4,5.8,7.22,7.8,12.4,15.6,17.4,20.5,24.4,26.6,27.4,30,33,35.5,38.9,41,43.8,44.6,46.2].map(at))
  const ease=t=>t*t*(3-2*t)
  let time=0,lastImage

@@ -5,7 +5,7 @@ const browser=await engine.launch()
 const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:width>900?1:3,hasTouch:width<900,isMobile:width<900})
 page.on('pageerror',error=>console.log(error))
 await page.goto('http://127.0.0.1:4173/')
-await page.keyboard.press('Enter')
+await page.locator('#exploreFree').click()
 await page.waitForTimeout(4500)
 for (const [action,key] of [['volume','1'],['horizontal','3'],['vertical','2'],['lens','r']]){
  await page.keyboard.press(key)

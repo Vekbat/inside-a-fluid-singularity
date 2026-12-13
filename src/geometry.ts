@@ -9,6 +9,8 @@ export interface View {
   h: number
   cx: number
   cy: number
+  focusWidth: number
+  focusHeight: number
   radius: number     // CSS pixels per current radius, same in every direction
   unit: number       // CSS pixels per initial radius
   mag: number
@@ -65,6 +67,7 @@ export function getView(params: Settings, s: number, box: Rectangle, mini: boole
     x:mini ? box.left : 0, y:mini ? box.top : 0,
     w:mini ? box.width : width, h:mini ? box.height : height,
     cx:box.left + box.width / 2, cy:box.top + box.height / 2,
+    focusWidth:box.width,focusHeight:box.height,
     radius:unit * scale, unit, mag, zoom, aspect,
     yaw:yaw - .5 * (1 - intro), pitch, camera, mini, mode,
   }
@@ -108,12 +111,14 @@ export function positionProbe(v: View, x: number, y: number): Probe {
 }
 
 export const colors = [
-  [0.00, 29, 67, 155],
-  [0.38, 44, 127, 248],
-  [0.55, 53, 206, 255],
-  [0.71, 145, 250, 246],
-  [0.84, 255, 237, 175],
-  [1.00, 255, 142, 55],
+  [0.00, 26, 53, 149],
+  [0.33, 31, 102, 239],
+  [0.48, 20, 183, 255],
+  [0.61, 49, 230, 255],
+  [0.71, 159, 244, 245],
+  [0.80, 255, 151, 54],
+  [0.92, 255, 198, 94],
+  [1.00, 255, 245, 208],
 ]
 export const legend = 'linear-gradient(90deg,' + colors.map(([f,r,g,b]) =>
     'rgb(' + r + ',' + g + ',' + b + ') ' + f*100 + '%').join(',') + ')'

@@ -1,4 +1,4 @@
-import { ANNULUS, BETA, H, HALF_HEIGHT, clamp, field, omega, pathThrough, sample, scales, seedRandom, smooth } from './model.ts'
+import { ANNULUS, BETA, END, H, HALF_HEIGHT, clamp, field, omega, pathThrough, sample, scales, seedRandom, smooth } from './model.ts'
 import { project, speedColor, type Frame, type View } from './geometry.ts'
 import { type Seeds, MAX_SPEED } from './seeds.ts'
 
@@ -63,9 +63,111 @@ function halo(ctx:Pen,v:View, strength:number){
   glow(.69,'#ff8130',.08)
   ctx.restore()
 }
+// Fixed radii separated by a quarter-decade in length. As magnification
+// increases they sweep across the camera plane. These are scale marks,
+// separate from the projected annulus and the physical tracer table.
+export function scaleRings(v:View){
+  if(v.mini || v.camera!=='ride' || v.mode!=='volume')return []
+  const rings=[]
+  for(let i=-3;i<=20;i++){
+    const radius=v.unit*.758*10**(-i/4)
+    const distance=radius/v.radius
+    if(distance>.93 && distance<5.6)rings.push({i,radius,distance})
+  }
+  return rings
+}
+function plunge(ctx:Pen,v:View,f:Frame){
+  const rings=scaleRings(v)
+  if(!rings.length || !f.force)return
+  ctx.save()
+  ctx.translate(v.cx,v.cy)
+  const depth=f.s/END
+  // A second, very sparse depth cue with the same fixed world coordinates.
+  // These points are reference dust, independent of the moving parcels.
+  for(let j=0;j<outside.length;j+=2){
+    const dust=outside[j],r=dust.radius*v.unit
+    const k=r/v.radius
+    if(k<1.15 || k>7)continue
+    const a=dust.angle, x=Math.cos(a)*r, y=Math.sin(a)*r
+    if(x < -v.cx-2 || x>v.w-v.cx+2 || y < -v.cy-2 || y>v.h-v.cy+2)continue
+    ctx.globalAlpha=(.15+.56*depth)*smooth(1.15,1.68,k)*(1-smooth(4.5,7,k))*dust.len**.3*f.force
+    const size=dust.size*.94
+    ctx.fillStyle=j%6===0?'#b0e9ff':'#70acfa'
+    ctx.fillRect(x-size,y-size,2*size,2*size)
+    if(dust.len>.52){
+      ctx.strokeStyle='#5d9bff9c'
+      ctx.lineWidth=.73
+      ctx.beginPath()
+      ctx.moveTo(x,y)
+      const trail=1-(.016+.094*depth)*dust.len
+      ctx.lineTo(x*trail,y*trail)
+      ctx.stroke()
+    }
+  }
+  const weight=(f.previous===null?1:.51)*f.force*(.35+.65*depth)
+  // Fade only the scale marks at the edges of the framing box, just
+  // before the camera and subtitle. Leave the equatorial ticks crisp.
+  const extent=v.focusHeight/2+14
+  const ink=ctx.createLinearGradient(0,-extent,0,extent)
+  ink.addColorStop(0,'#658fff00')
+  ink.addColorStop(.12,'#667aff1a')
+  ink.addColorStop(.4,'#6996ff57')
+  ink.addColorStop(.56,'#69ceff65')
+  ink.addColorStop(.84,'#716fff25')
+  ink.addColorStop(1,'#617fff00')
+  for(const {i,radius:r,distance:d} of rings){
+    const rail=v.focusWidth*.5
+    const sideFade=1-.96*smooth(.9*rail,rail+46,r)
+    const gain=weight*sideFade*smooth(.93,1.5,d)*(1-smooth(3.15,5.6,d))
+    ctx.globalAlpha=gain
+    ctx.lineWidth=i%2===0?1:.68
+    ctx.strokeStyle=ink
+    ctx.beginPath()
+    ctx.arc(0,0,r,0,PI2)
+    ctx.stroke()
+    ctx.lineWidth=.75
+    ctx.beginPath()
+    for(let j=0;j<96;j++){
+      const a=PI2*j/96
+      const extent=j%12===0?11:j%4===0?5:1.75
+      const x=Math.cos(a),y=Math.sin(a)
+      ctx.moveTo(r*x,r*y)
+      ctx.lineTo((r+extent)*x,(r+extent)*y)
+    }
+    ctx.stroke()
+    // Two opposed platinum ticks distinguish full decades of remaining
+    // time from the quieter half-decade circles.
+    if(i%2===0){
+      ctx.strokeStyle='#e3f3ffba'
+      ctx.lineWidth=1.35
+      ctx.beginPath()
+      for(const sign of [-1,1]){
+        ctx.moveTo(sign*(r-3),0)
+        ctx.lineTo(sign*(r+12),0)
+      }
+      ctx.stroke()
+    }
+    ctx.lineWidth=1
+    for(const side of [0,Math.PI]){
+      const a=side+.46*Math.sin(i*2.384)
+      const fade=1-smooth(.72,1,Math.abs(r*Math.sin(a))/extent)
+      ctx.globalAlpha=gain*.58*fade
+      ctx.strokeStyle='#98dfff'
+      ctx.beginPath()
+      ctx.arc(0,0,r,a,a+.11)
+      ctx.stroke()
+      ctx.globalAlpha=gain*.82*fade
+      circle(ctx,r*Math.cos(a),r*Math.sin(a),1.46,'#dbfaff')
+    }
+  }
+  ctx.restore()
+}
+
 function edge(ctx: Pen,v:View,f:Frame){
   if(v.radius<3) return
   const w=v.radius, sin=Math.sin(v.pitch), cos=Math.cos(v.pitch)
+  const depth=f.s/END
+  const tint=`rgba(${52+28*depth},${136+21*depth},${231+24*depth},.55)`
   // Exterior tracers stay at fixed radii. The angle uses a slowed illustrative
   // circulation outside the rapidly shrinking core.
   for(const p of outside){
@@ -76,16 +178,16 @@ function edge(ctx: Pen,v:View,f:Frame){
       (23 * Math.log((1+ .1024/(p.radius*p.radius)) / (1+ .1024/(r*r))))
     const x = v.cx + r*w*Math.cos(angle), y = v.cy-r*w*(sin*Math.sin(angle)+p.z*cos)
     if (x < v.x-80 || x>v.x+v.w+80 || y<v.y-80 || y>v.y+v.h+80) continue
-    ctx.globalAlpha=near*(.31+p.size*.38)*Math.min(1,w/30)
+    ctx.globalAlpha=near*(.28+p.size*.35)*Math.min(1,w/30)
     if(p.len>.08 && f.force>.05) {
-      const len = p.len * f.force * .43*omega(r)
+      const len = p.len * f.force * (.78+1.57*depth)*omega(r)
       ctx.beginPath()
       for(let i=0;i<16;++i) {
         const az = angle-len*(1-i/15)
         ctx.lineTo(v.cx+r*w*Math.cos(az),v.cy-r*w*(sin*Math.sin(az)+p.z*cos))
       }
-      ctx.lineWidth=v.mini?.5:.67
-      ctx.strokeStyle='rgba(52,136,231,.5)'
+      ctx.lineWidth=v.mini?.5:.65+p.size*.24
+      ctx.strokeStyle=tint
       ctx.stroke()
     }
     circle(ctx,x,y,p.size*(v.mini?.55:1),'#459ae6')
@@ -98,6 +200,12 @@ function annulus(ctx: Pen,v:View,f:Frame){
   const selected=f.ringHover && !v.mini
   ctx.save()
   ctx.globalAlpha = (v.mini?.5:1)*f.force
+  if(!v.mini && v.mode==='volume'){
+    ctx.shadowColor='#279bff'
+    ctx.shadowBlur=9
+    ring(ctx,v,r,0,selected?'#e8fbffcd':'#a8eaff57',selected?2:.96)
+    ctx.shadowBlur=0
+  }
   ring(ctx,v,r*.95,0,selected?'#9defff99':'#90eaff28',.8)
   ring(ctx,v,r*1.05,0,selected?'#9defff99':'#90eaff28',.8)
   ring(ctx,v,r,0,selected?'#b0f7ffcc':'#93ecff80',selected?1.6:1.1,[1.2,4])
@@ -153,10 +261,74 @@ function locator(ctx:Pen,v:View) {
   ctx.restore()
 }
 
+// A lightweight optical layer for Canvas-only renderers. Paint a few
+// translucent meridians from the same trajectory rows as the WebGL sheets.
+// Draw the glow in screen space so it stays soft when the camera turns.
+function luminousProfiles(ctx:Pen,v:View,f:Frame,bank:Seeds){
+  const r=v.radius,depth=f.s/END
+  if(v.mini || r<5 || f.force<.01)return
+  ctx.save()
+  ctx.lineJoin=ctx.lineCap='round'
+  ctx.globalCompositeOperation='screen'
+  function haze(x:number,y:number,w:number,h:number,color:string,power:number){
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.scale(w,h)
+    const g=ctx.createRadialGradient(0,0,0,0,0,1)
+    g.addColorStop(0,color)
+    g.addColorStop(1,'transparent')
+    ctx.fillStyle=g
+    ctx.globalAlpha=power*f.force
+    ctx.fillRect(-1,-1,2,2)
+    ctx.restore()
+  }
+  const sin=Math.abs(Math.sin(v.pitch)),cos=Math.abs(Math.cos(v.pitch))
+  const height=HALF_HEIGHT*r*v.aspect*cos
+  haze(v.cx,v.cy,1.57*r,r*(.13+1.34*sin),'#087bf5',.27+.25*depth)
+  haze(v.cx,v.cy,.81*r,r*(.09+.68*sin),'#ff9e26',.35+.42*depth)
+  haze(v.cx,v.cy,.32*r,r*(.15+.23*sin),'#ffddb0',.15+.48*depth)
+  for(const sign of [-1,1]){
+    haze(v.cx,v.cy+sign*height*.7,r*.4,r*.22+height*.92,'#0dbbff',cos*(.24+.31*depth))
+  }
+  for(const id of [8,9,24,25,40,41,52,53,66,67,76,77]){
+    const row=bank.rows[id]
+    const knots=Array.from({length:117},(_,j)=>{
+      const t=j/116*row.duration
+      const p=sample(row,t)
+      return {r:p.r,z:p.z,a:p.angle*Math.exp(H*(f.s-t))}
+    })
+    for(let j=0;j<4;j++){
+      const angle=j*1.57+id*.34+.6*f.time
+      ctx.beginPath()
+      for(const pt of knots){
+        const q=project(v,pt.r,angle+pt.a,pt.z)
+        ctx.lineTo(q.x,q.y)
+      }
+      const tip=project(v,knots.at(-1)!.r,angle+knots.at(-1)!.a,knots.at(-1)!.z)
+      const g=ctx.createLinearGradient(v.cx,v.cy,tip.x,tip.y)
+      g.addColorStop(0,id<52?'#ffb0421f':'#29baff12')
+      g.addColorStop(.1,id<52?'#ffb04246':'#29baff49')
+      g.addColorStop(.24,'#54f8ff')
+      g.addColorStop(.53,'#0c98ff')
+      g.addColorStop(1,'transparent')
+      ctx.strokeStyle=g
+      const intensity=(.75+.55*depth)*f.force
+      ctx.globalAlpha=.032*intensity
+      ctx.lineWidth=.088*r
+      ctx.stroke()
+      ctx.globalAlpha=.18*intensity
+      ctx.lineWidth=Math.max(.65,.009*r)
+      ctx.stroke()
+    }
+  }
+  ctx.restore()
+}
+
 function fallback(ctx:Pen,v:View,f:Frame,bank:Seeds){
-  const num=v.mini?220:760
+  const num=v.mini?220:980
   ctx.save()
   ctx.globalCompositeOperation='lighter'
+  luminousProfiles(ctx,v,f,bank)
   for (let i=0;i<num;++i) {
     const seed=bank.seeds[i], orbit=bank.rows[seed.orbit]
     const period=orbit.duration+seed.len
@@ -176,6 +348,13 @@ function fallback(ctx:Pen,v:View,f:Frame,bank:Seeds){
       const p=sample(orbit,age-past)
       const pos=project(v,p.r*Math.exp(.5*past),p.angle*m+seed.angle,p.z*Math.exp(BETA*past))
       ctx.lineTo(pos.x,pos.y)
+    }
+    if(!v.mini && seed.len>.05){
+      ctx.save()
+      ctx.lineWidth*=6.4
+      ctx.globalAlpha*=.115
+      ctx.stroke()
+      ctx.restore()
     }
     ctx.stroke()
     const pos=project(v,head.r,head.angle*m+seed.angle,head.z)
@@ -197,9 +376,9 @@ export function followPosition(view:View, start:number, elapsed:number, at=elaps
   const past=Math.max(0,elapsed-observed)
   return project(view,p.r*Math.exp(.5*past),a,p.z*Math.exp(BETA*past))
 }
-export function followTrail(v:View,start:number,elapsed:number){
+export function followTrail(v:View,start:number,elapsed:number,exposure=.53){
   const t=Math.min(elapsed,FOLLOW_DURATION)
-  const len=Math.min(t,.53)
+  const len=Math.min(t,exposure)
   const trail = []
   for (let i=0; i<=68; i++){
     trail.push(followPosition(v,start,elapsed,t-i/68*len))
@@ -210,14 +389,34 @@ function follow(ctx:Pen,v:View,frame:Frame){
   if (frame.follow===null) return
   const start=frame.follow, elapsed=frame.s-start
   if(elapsed<0 || elapsed>FOLLOW_DURATION+3.5) return
-  const trail=followTrail(v,start,elapsed)
+  // Keep the last turn visible as the parcel climbs. Every point is
+  // still a projected sample of its actual earlier world position.
+  const lift=smooth(.9,1.53,elapsed)
+  const trail=followTrail(v,start,elapsed,.53+.42*lift)
   const pos=trail[0]
-  const margin=v.mini?5:15
-  const k = v.mini?.52:1
+  const launch=v.camera==='world'?v.radius*Math.exp(.5*elapsed):v.radius
+  const k=v.mini?.52:.66+.34*smooth(42,113,launch)
+  const margin=v.mini?5:15*k
   const x=clamp(pos.x,v.x+margin,v.x+v.w-margin)
   const y=clamp(pos.y,v.y+margin,v.y+v.h-margin)
   ctx.save()
   ctx.lineCap='round'
+  if(!v.mini && lift>0){
+    const tip=trail[trail.length-1]
+    const gold=ctx.createLinearGradient(pos.x,pos.y,tip.x,tip.y)
+    gold.addColorStop(0,'#ffcf6edd')
+    gold.addColorStop(.64,'#ffad376e')
+    gold.addColorStop(1,'#ffbc5100')
+    ctx.globalAlpha=.62*lift
+    ctx.strokeStyle=gold
+    ctx.lineWidth=8*k
+    ctx.shadowBlur=11*k
+    ctx.shadowColor='#ffb23a'
+    ctx.beginPath()
+    for(const point of trail)ctx.lineTo(point.x,point.y)
+    ctx.stroke()
+    ctx.shadowBlur=0
+  }
   // A dark keyline keeps the parcel visible as it crosses the bright center.
   for(const edge of [true,false]){
     for(let i=1;i<trail.length;i++){
@@ -270,8 +469,9 @@ export function drawView(ctx:Pen,v:View,f:Frame,bank:Seeds|null,
   if(v.mini && bank) {ctx.fillStyle='#060d16';ctx.fillRect(v.x,v.y,v.w,v.h)}
   fixedDots(ctx,v)
   if(v.radius>=1.3) {
-    halo(ctx,v,f.force)
+    if(bank || v.mode!=='volume')halo(ctx,v,f.force)
     if(v.mode==='volume'){
+      plunge(ctx,v,f)
       edge(ctx,v,f)
       if(bank) fallback(ctx,v,f,bank)
     } else slice(ctx,v,f)

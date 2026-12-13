@@ -1,6 +1,6 @@
 {
   "name": "inside-a-fluid-singularity",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "license": "MIT",
   "author": "Vekbat",
   "private": true,
@@ -13,7 +13,9 @@
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:browser": "node tests/explore.mjs",
     "test:layout": "node tests/layout.mjs",
-    "check": "npm test && npm run test:browser && npm run test:layout"
+    "test:score": "node tests/score.mjs",
+    "test:offline": "node tests/offline.mjs",
+    "check": "npm test && npm run test:browser && npm run test:layout && npm run test:score"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
