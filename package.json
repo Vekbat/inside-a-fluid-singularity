@@ -1,0 +1,28 @@
+{
+  "name": "inside-a-fluid-singularity",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node tools/build.mjs",
+    "start": "node tools/preview.mjs",
+    "phone": "node tools/preview.mjs --lan",
+    "dev": "node tools/build.mjs && node tools/preview.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/explore.mjs",
+    "test:layout": "node tests/layout.mjs",
+    "check": "npm run build && npm test && npm run test:browser && npm run test:layout"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.2",
+    "typescript": "7.0.2"
+  }
+}

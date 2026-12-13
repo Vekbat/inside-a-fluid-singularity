@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03080f">
+<meta name="description" content="Turn a vortex in your hands and discover how the fastest fluid can hold less and less energy. An interactive reading of Section 2 of OpenAI’s Finite Time Blowup for Navier–Stokes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23030911'/%3E%3Cg stroke='%239cefff' fill='none' transform='rotate(-18 16 16)'%3E%3Cellipse cx='16' cy='8' rx='12' ry='4'/%3E%3Cellipse cx='16' cy='13' rx='9' ry='3'/%3E%3Cellipse cx='16' cy='18' rx='6' ry='2.5'/%3E%3Cellipse cx='16' cy='23' rx='4' ry='2'/%3E%3C/g%3E%3C/svg%3E">
+<title>Inside a Fluid Singularity</title>
+<!--STYLE-->
+</head>
+<body>
+<main id="lab" hidden>
+  <canvas id="flow" aria-hidden="true"></canvas>
+  <canvas id="ink" aria-hidden="true"></canvas>
+  <div id="surface" role="group" tabindex="0" aria-label="Interactive vortex. Drag to turn, pinch or scroll to zoom. Arrow keys turn the view. Press plus or minus to zoom.">
+    <div id="focus"></div>
+    <button id="target" title="Inspect the surrounding ring" aria-label="Magnify the surrounding ring" aria-haspopup="dialog"><span></span></button>
+  </div>
+  <header>
+    <button id="titleButton" title="Return to the opening" aria-label="Inside a Fluid Singularity. Return to the opening."><span data-helix></span><span>Inside a Fluid <em>Singularity</em></span></button>
+    <div class="segment" id="camera" role="group" aria-label="Main camera">
+      <button id="world" aria-pressed="false">World view</button><button id="ride" aria-pressed="true">Ride the core</button>
+    </div>
+    <div class="header-tools">
+      <button id="captions" aria-label="Captions" title="Toggle captions (C)" aria-pressed="true" class="square" data-icon="cc"></button>
+      <button id="full" aria-label="Full screen" title="Full screen (F)" class="square" data-icon="full"></button>
+      <button id="math" aria-label="Show the math" title="Show the math (M)" aria-haspopup="dialog"><span data-icon="math"></span><span class="math-label">Show the math</span></button>
+    </div>
+  </header>
+  <section id="meters" aria-label="Normalized scaling predictions">
+    <div class="meter-head">
+      <div class="kicker"><span class="live-dot"></span><span id="phaseLabel">Scaling predictions</span></div>
+      <div class="reference" id="reference">Normalized to the start</div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><span>Core width</span><div><strong id="width">1.00</strong> <span class="ratio"></span></div></div>
+      <div class="metric"><span>Swirl speed</span><div><strong id="swirl">1.00</strong> <span class="ratio"></span></div></div>
+      <div class="metric"><span>Core energy</span><div><strong id="energy">1.00</strong> <span class="ratio"></span></div></div>
+    </div>
+    <div id="compareNote" hidden>Ratios vs. previous step</div>
+  </section>
+  <aside id="companion">
+    <button id="inset" aria-label="Enlarge World view">
+      <span class="inset-title">World view</span><span class="swap" data-icon="swap"></span>
+      <span class="measure"><i></i><span></span></span><span id="insetMag"></span>
+    </button>
+    <div class="actions">
+      <button id="follow" class="secondary" title="Follow a tracer (T)"><span data-icon="tracer"></span><span class="follow-long">Follow a tracer</span><span class="follow-short">Tracer</span></button>
+      <button id="lens" class="secondary" aria-label="Inspect ring" title="Inspect ring (R)" aria-haspopup="dialog"><span data-icon="lens"></span><span class="ring-long">Inspect ring</span><span class="ring-short">Ring</span></button>
+    </div>
+  </aside>
+  <div id="probes" hidden></div>
+  <div id="captionArea"><div id="caption"></div></div>
+  <div id="zoom">
+    <div id="main-scale"><span class="measure"><i></i><span></span></span><span id="magnification">1.00×</span></div>
+    <div class="zoom-tools">
+      <button id="out" class="square" title="Zoom out (−)" aria-label="Zoom out" data-icon="minus"></button>
+      <button id="home" class="square" title="Reset camera (0)" aria-label="Reset camera" data-icon="home"></button>
+      <button id="in" class="square" title="Zoom in (+)" aria-label="Zoom in" data-icon="plus"></button>
+    </div>
+  </div>
+  <div id="sliceBar" class="segment" role="group" aria-label="Cross-section">
+    <button id="volume" aria-label="3D" title="3D (1)" aria-pressed="true"><span data-icon="volume"></span>3D</button>
+    <button id="vertical" aria-label="Vertical slice" title="Vertical slice (2)" aria-pressed="false"><span data-icon="vertical"></span>Vertical</button>
+    <button id="horizontal" aria-label="Horizontal slice" title="Horizontal slice (3)" aria-pressed="false"><span data-icon="horizontal"></span>Horizontal</button>
+  </div>
+  <div id="legend" title="Illustrative speed relative to the current core. Colors use the same scale in both views.">
+    <div><span>Slow</span><i></i><span>Fast</span></div>
+    <span>Illustrative paths · relative speed</span>
+  </div>
+  <footer>
+    <div class="transport">
+      <button id="play" class="primary" title="Pause (Space)" aria-label="Pause" data-icon="pause"></button>
+      <button id="restart" class="square" title="Restart from rest" aria-label="Restart from rest" data-icon="reset"></button>
+    </div>
+    <div id="timeline">
+      <label for="remaining">Time remaining <output id="tau"></output></label>
+      <input type="range" id="remaining" min="0" max="10" value="0" step="0.001" aria-label="Time remaining">
+      <div id="ticks" aria-hidden="true"></div>
+    </div>
+    <button id="step" class="primary"><span class="step-label">10× less time left</span><span data-icon="next"></span></button>
+  </footer>
+  <div class="sr" role="status" id="announce"></div>
+</main>
+
+<section id="cover" aria-labelledby="title">
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="intro">
+    <div class="eyebrow"><span></span>Navier–Stokes<span></span></div>
+    <h1 id="title">Inside a Fluid <em>Singularity</em></h1>
+    <p>How can a vortex spin ever faster and hold less energy?</p>
+    <button id="begin" class="primary" type="button"><span data-icon="play"></span>Set the fluid in motion</button>
+    <noscript>Enable JavaScript to explore the flow.</noscript>
+  </div>
+</section>
+<dialog id="notes" aria-labelledby="notesTitle">
+  <div class="dialog-head">
+    <div><div class="kicker">Reading the vortex</div><h2 id="notesTitle">The math <em>inside</em></h2></div>
+    <button id="closeNotes" autofocus class="square close" aria-label="Close math drawer" data-icon="cross"></button>
+  </div>
+  <div class="scroll-body" tabindex="0" aria-label="Mathematics, sources and controls">
+    <h3>The setup</h3>
+    <p>In Theorem 1.1, a smooth force acts over a limited area and time, starting a three-dimensional fluid from rest. The fluid cannot be compressed. With positive viscosity, its peak speed becomes unbounded as time approaches 1, while its total kinetic energy stays bounded.</p>
+    <h3>What the readings predict</h3>
+    <p>Time left is <b>τ = 1 − t</b>. The opening push is illustrative. The scaling display begins at a chosen <b>τ₀ = 10⁻²</b> and ends at <b>10⁻¹²</b>. Each major tick divides the remaining time by ten.</p>
+    <p>The paper gives leading orders up to constant factors. Set each starting value to 1, write <b>q = τ / τ₀</b> and choose <b>h = 0.008</b> within 0 &lt; h &lt; 0.01. These normalized predictions use the powers in Section 2.1.</p>
+    <table>
+      <thead><tr><th>Quantity</th><th>Scale</th><th>Now</th><th>One tenth<br>the time</th></tr></thead>
+      <tbody>
+        <tr><th>Radius or width</th><td>q<sup>½</sup></td><td id="nowWidth"></td><td>0.316×</td></tr>
+        <tr><th>Height</th><td>q<sup>½ − h</sup></td><td id="nowHeight"></td><td>0.322×</td></tr>
+        <tr><th>Swirl speed</th><td>q<sup>−½ − h</sup></td><td id="nowSwirl"></td><td>3.22×</td></tr>
+        <tr><th>Core energy</th><td>q<sup>½ − 3h</sup></td><td id="nowEnergy"></td><td>0.334×</td></tr>
+      </tbody>
+    </table>
+    <p id="aspectNote"></p>
+    <h3>Why the energy falls</h3>
+    <p>Energy counts the fluid in the core and the square of its speed. The core’s volume falls faster than the squared speed rises.</p>
+    <div class="equation" aria-label="Volume times speed squared scales like q to the power one half minus three h">
+       q<sup>3/2 − h</sup> · (q<sup>−1/2 − h</sup>)² &nbsp;=&nbsp; q<sup>1/2 − 3h</sup>
+    </div>
+    <p>That exponent is positive. The core’s energy approaches zero. This says nothing about the energy of the whole fluid vanishing.</p>
+    <h3>Which parts are illustrative?</h3>
+    <p><strong>Geometry.</strong> Figure 1 supplies the inward spiral and the two exits along the axis. A small upward bias shifts the dividing layer below the middle. The dotted band marks the annulus. A dashed outline after a step recalls the previous size. The outline is a guide to scale.</p>
+    <p><strong>Motion.</strong> The paths are integrated through an approximate, incompressible velocity field. They illustrate the geometry without solving the paper’s full equations. The dots sample the field and are replenished as they leave. The bright tracked dot follows one parcel. The slices show motion projected into each plane.</p>
+    <p><strong>Speed.</strong> Blue to amber compares speed to the current core’s characteristic speed. A slower color can still represent very fast motion later. The clock slows with the time remaining so you can see each turn.</p>
+    <p><strong>Rulers.</strong> R₀ is the radius at the start of the scaling display. Magnification is relative to the initial framing of each viewport. World view holds its scale as time runs. Ride the core multiplies all distances by the same factor. Tracking locks the camera at the starting size of the parcel’s core.</p>
+    <p><strong>Horizontal slice.</strong> R is the current core radius. For x = r/R, the illustrative turn rate relative to its limit near the axis is 1 / [1 + (x/0.32)²]. Tangential speed is radius times angular speed and is zero on the axis. The swirl column compares it to its peak in this plane.</p>
+    <h3>Why the pulses matter</h3>
+    <p>Where the vortex joins the slower flow outside, the background alone leaves a gap in the momentum balance. Small disturbances grow by drawing energy from neighboring layers moving at different speeds. Viscosity eventually smooths them away.</p>
+    <p>For example, let two velocity changes both follow a sine wave around the ring. Each average is zero. Their product follows the square of that wave, whose average is one half. This is a net transport of momentum.</p>
+    <p>Figure 2’s two families transport different proportions of spin and axial momentum. The lens illustrates these correlations schematically. Spacing, amplification, arrow lengths and timing are illustrative. The paper adds finer corrections to keep the external force smooth through t = 1. The display omits those fine scales.</p>
+    <h3>Controls</h3>
+    <p>Drag to orbit, pinch or scroll to zoom. Tap the small view to swap cameras. Tap the glowing ring for pulses. Tap two points in the horizontal slice, then tap again to start a new pair.</p>
+    <dl class="keys">
+      <dt>Space</dt><dd>Play or pause</dd>
+      <dt>V · 1 · 2 · 3</dt><dd>Swap views · 3D · vertical · horizontal</dd>
+      <dt>Arrows</dt><dd>Orbit, place probes or move the focused time slider</dd>
+      <dt>+ · − · 0</dt><dd>Zoom in · zoom out · reset camera</dd>
+      <dt>D · T · R</dt><dd>Step time · follow a tracer · inspect ring</dd>
+      <dt>C · F · M</dt><dd>Captions · full view · math</dd>
+      <dt>In the lens</dt><dd>Use the arrow keys for stages, A to average and V for the side or top view.</dd>
+      <dt>Esc</dt><dd>Close a panel</dd>
+    </dl>
+    <h3>Source</h3>
+    <p>OpenAI, <cite>Finite Time Blowup for Navier–Stokes</cite>. Section 2 describes the physical picture on pages 3–6. The normalized start and cutoff are choices for this visualization.</p>
+    <nav id="sources" aria-label="Read the paper">
+      <a href="https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf#page=1" target="_blank" rel="noopener">Theorem 1.1 · Setup <span data-icon="external"></span></a>
+      <a href="https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf#page=3" target="_blank" rel="noopener">Section 2 · Physical description <span data-icon="external"></span></a>
+      <a href="https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf#page=4" target="_blank" rel="noopener">Figure 1 · Flow and scales <span data-icon="external"></span></a>
+      <a href="https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf#page=5" target="_blank" rel="noopener">Figure 2 · Annulus and pulses <span data-icon="external"></span></a>
+    </nav>
+  </div>
+</dialog>
+<dialog id="pulse" aria-labelledby="pulseTitle">
+  <div class="dialog-head">
+    <div><div class="kicker" id="lensLabel">Magnified · schematic</div><h2 id="pulseTitle">Inside the <em>ring</em></h2></div>
+    <div id="pulseViews" class="segment" role="group" aria-label="Direction of magnification">
+      <button id="fromTop" aria-pressed="true">Top view</button><button id="fromSide" aria-pressed="false">Side view</button>
+    </div>
+    <button id="closePulse" class="square close" data-icon="cross" aria-label="Close ring magnifier" autofocus></button>
+  </div>
+  <div class="lens-content">
+    <div id="lens-visual">
+      <canvas id="pulseCanvas" role="img" aria-label="A complete oscillating ring, joined to a magnified view of arrows alternating in direction."></canvas>
+      <div class="family-key"><span>Family +</span><span id="secondKey" hidden>Family −</span></div>
+      <div id="lensField">Velocity changes</div>
+    </div>
+    <div class="pulse-menu">
+      <button id="pulsePlay" class="square" data-icon="pause" aria-label="Pause pulse"></button>
+      <div class="phases" role="group" aria-label="Pulse stages">
+        <button id="stage0" aria-label="Seed" aria-pressed="true"><span>01</span>Seed</button>
+        <button id="stage1" aria-label="Growth" aria-pressed="false"><span>02</span>Growth</button>
+        <button id="stage2" aria-label="Damping" aria-pressed="false"><span>03</span>Damping</button>
+        <button id="stage3" aria-label="Two families" aria-pressed="false"><span>04</span>Two families</button>
+      </div>
+      <button id="average" role="switch" aria-checked="false"><span class="toggle"></span>Average around the ring</button>
+    </div>
+    <div class="pulse-copy" aria-live="polite">
+      <p id="pulseCaption"></p>
+      <p id="pulseNote"></p>
+    </div>
+  </div>
+</dialog>
+
+<!--APP-->
+<!--LICENSES-->
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Generated website and local recordings
+/index.html
+/dist/
+/walkthrough.mp4
+/phone-qr.png
+
+# Dependencies and test output
+node_modules/
+test-output/
+.playwright-cli/
+playwright-report/
+test-results/
+*.log
+
+# Local environment and hosting
+.env
+.env.*
+.openai/
+.DS_Store
