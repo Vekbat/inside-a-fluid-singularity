@@ -17,7 +17,9 @@ export function stage(root: HTMLElement) {
   const layers = root.querySelector<HTMLCanvasElement>('#flow')!
   const ink = root.querySelector<HTMLCanvasElement>('#ink')!
   const bank = makeSeeds()
-  let webgl = makeFlow(layers, bank)
+  // Three.js restores its renderer in place. Recreating it on every restore
+  // would leave an extra renderer attached to the same canvas each time.
+  const webgl = makeFlow(layers, bank)
   const pen = ink.getContext('2d')!
   const focus = root.querySelector<HTMLElement>('#focus')!
   const inset = root.querySelector<HTMLElement>('#inset')!
@@ -30,7 +32,7 @@ export function stage(root: HTMLElement) {
     ink.width=Math.round(width*dpr)
     ink.height=Math.round(height*dpr)
     pen.setTransform(dpr,0,0,dpr,0,0)
-    webgl?.resize(width,height,dpr)
+    if(!layers.hidden) webgl?.resize(width,height,dpr)
     mainBox=focus.getBoundingClientRect()
     miniBox=inset.getBoundingClientRect()
   }
@@ -61,21 +63,20 @@ export function stage(root: HTMLElement) {
       s, previous, follow, probes, ringHover, force,
       time:s+.72*(ramp*ramp*ramp*(1-ramp*.5)-.5),
     }
-    webgl?.draw(f,quality)
+    const flow=layers.hidden ? null : webgl
+    flow?.draw(f,quality)
     pen.clearRect(0,0,width,height)
-    drawView(pen,f.main,f,webgl?null:bank,drawSlice)
+    drawView(pen,f.main,f,flow?null:bank,drawSlice)
     pen.clearRect(miniBox.x,miniBox.y,miniBox.width,miniBox.height)
-    drawView(pen,f.inset,f,webgl?null:bank,drawSlice)
+    drawView(pen,f.inset,f,flow?null:bank,drawSlice)
     return f
   }
   layers.addEventListener('webglcontextlost', e=>{
     e.preventDefault()
     layers.hidden=true
-    webgl=null
     root.dispatchEvent(new Event('redraw'))
   })
   layers.addEventListener('webglcontextrestored', ()=>{
-    webgl=makeFlow(layers,bank)
     layers.hidden=false
     resize()
     root.dispatchEvent(new Event('redraw'))

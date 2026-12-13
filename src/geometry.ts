@@ -81,6 +81,12 @@ export function insideRing(view: View, x: number, y: number, annulus: number) {
   const dx = Math.abs(x - view.cx), dy = Math.abs(y - view.cy)
   const rr = view.radius * annulus, thickness = (view.mini ? 6 : 14) + view.radius*.073
   if (rr < 9) return false
+  if (view.mode === 'horizontal') {
+    // Keep the entire probe disk, plus one CSS pixel for rounded taps, outside
+    // the ring's touch target even when the two circles are very close.
+    const distance = Math.hypot(dx,dy)
+    return distance > view.radius + 1 && Math.abs(distance - rr) <= thickness
+  }
   const sin = Math.abs(Math.sin(view.pitch))
   if (view.mode === 'vertical') return Math.hypot(dx - rr, dy) < thickness + 6
   if (sin < .075) return dx < rr+thickness && dy < thickness && dx>rr*.53

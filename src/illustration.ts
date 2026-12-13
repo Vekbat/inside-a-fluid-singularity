@@ -185,38 +185,39 @@ function fallback(ctx:Pen,v:View,f:Frame,bank:Seeds){
 }
 
 const tracked = pathThrough(.195, 1)
-export const FOLLOW_DURATION = tracked.duration-2.07
-export function followPosition(view:View, start:number, elapsed:number){
-  const age=2.07+clamp(elapsed,0,FOLLOW_DURATION)
-  const p=sample(tracked,age)
-  const a=(p.angle-sample(tracked,2.07).angle)*Math.exp(H*(start-2.07)) + 2.63
-  const over=Math.max(0,elapsed-FOLLOW_DURATION)
-  // Once the tracer has left the depicted neighborhood its last observed
-  // world position is marked, without inventing a continuation of the path.
-  return project(view,p.r*Math.exp(.5*over),a,p.z*Math.exp(BETA*over))
+const entryAge = 2.07
+const entryAngle = sample(tracked,entryAge).angle
+export const FOLLOW_DURATION = tracked.duration-entryAge
+export function followPosition(view:View, start:number, elapsed:number, at=elapsed){
+  const observed=clamp(at,0,FOLLOW_DURATION)
+  const p=sample(tracked,entryAge+observed)
+  const a=(p.angle-entryAngle)*Math.exp(H*(start-entryAge)) + 2.63
+  // Recover the earlier radius and height separately before projecting. The
+  // last observed position stays fixed in the world once the path ends.
+  const past=Math.max(0,elapsed-observed)
+  return project(view,p.r*Math.exp(.5*past),a,p.z*Math.exp(BETA*past))
+}
+export function followTrail(v:View,start:number,elapsed:number){
+  const t=Math.min(elapsed,FOLLOW_DURATION)
+  const len=Math.min(t,.53)
+  const trail = []
+  for (let i=0; i<=68; i++){
+    trail.push(followPosition(v,start,elapsed,t-i/68*len))
+  }
+  return trail
 }
 function follow(ctx:Pen,v:View,frame:Frame){
   if (frame.follow===null) return
   const start=frame.follow, elapsed=frame.s-start
   if(elapsed<0 || elapsed>FOLLOW_DURATION+3.5) return
-  const pos = followPosition(v,start,elapsed)
+  const trail=followTrail(v,start,elapsed)
+  const pos=trail[0]
   const margin=v.mini?5:15
   const k = v.mini?.52:1
   const x=clamp(pos.x,v.x+margin,v.x+v.w-margin)
   const y=clamp(pos.y,v.y+margin,v.y+v.h-margin)
   ctx.save()
   ctx.lineCap='round'
-  const t=Math.min(elapsed,FOLLOW_DURATION)
-  const len=Math.min(t,.53)
-  const trail = []
-  for (let i=0; i<=68; i++){
-    const past=i/68*len
-    const pt=followPosition(v,start,t-past)
-    trail.push({
-      x:v.cx+(pt.x-v.cx)*Math.exp(.5*(elapsed-t+past)),
-      y:v.cy+(pt.y-v.cy)*Math.exp(.5*(elapsed-t+past)),
-    })
-  }
   // A dark keyline keeps the parcel visible as it crosses the bright center.
   for(const edge of [true,false]){
     for(let i=1;i<trail.length;i++){
@@ -224,8 +225,9 @@ function follow(ctx:Pen,v:View,frame:Frame){
       ctx.moveTo(trail[i-1].x,trail[i-1].y)
       ctx.lineTo(trail[i].x,trail[i].y)
       ctx.strokeStyle=edge?'#020915':'#fff7ad'
-      ctx.globalAlpha=(1-i/68)**.81
-      ctx.lineWidth=k*(edge ? 6.6:3.7)*(1-.77*i/68)
+      const fraction=i/(trail.length-1)
+      ctx.globalAlpha=(1-fraction)**.81
+      ctx.lineWidth=k*(edge ? 6.6:3.7)*(1-.77*fraction)
       ctx.stroke()
     }
   }

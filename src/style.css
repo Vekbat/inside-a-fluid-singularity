@@ -294,8 +294,7 @@ footer{position:absolute;bottom:0;left:var(--pad);right:var(--pad);height:var(--
   #probes .probe-top{width:100%;justify-content:center;line-height:20px;gap:6px;font-size:14px}
   #probes>div:not(.probe-top){font-size:11px;gap:5px;margin-top:3px}
   #probes small{font-size:10px}
-  #probes strong{color:#f3e5bc}
-  #probes:has(b) small{display:none}
+  #probes:has(b) small,#probes strong{display:none}
   #probes #clear{position:absolute;right:0;height:43px;width:42px;top:0}
   #lab[data-mode=horizontal] #captionArea{display:none}
   #lab[data-mode=horizontal] #focus{top:calc(var(--head) + 43px)}
@@ -415,7 +414,7 @@ footer{position:absolute;bottom:0;left:var(--pad);right:var(--pad);height:var(--
   #lab[data-mode=horizontal] #captionArea{display:none}
   #probes{top:auto;bottom:calc(var(--dock) + 8px);left:50%;translate:-50%;width:min(50vw,calc(100vw - var(--left) - var(--right) - 2*var(--rail) - 12px));display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;text-align:center}
   #probes small{font-size:10px}
-  #probes:has(b) small{display:none}
+  #probes:has(b) small,#probes strong{display:none}
   #probes .probe-top{justify-content:center;width:100%}
   #clear{position:absolute;right:0}
   #probes>div:not(.probe-top){font-size:11px;margin-top:2px}

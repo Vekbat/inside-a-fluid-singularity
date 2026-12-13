@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium, webkit } from 'playwright'
 import { serve } from '../tools/preview.mjs'
 import { once } from 'node:events'
+import { canvasTrails, webgl } from './rendering.mjs'
 const dir=fileURLToPath(new URL('../test-output/',import.meta.url))
 await mkdir(dir,{recursive:true})
 const server=serve(0)
@@ -43,9 +44,9 @@ async function verify(label,engine,view,fn,{touch=false,reduced=false,file=false
       await page.locator('#'+id)[touch?'tap':'click']()
       await wait(page,110)
     }
-    await fn(page,press)
+    const details=await fn(page,press)
     assert.deepEqual(issues,[])
-    report.push({label,ok:true})
+    report.push({label,ok:true,...details})
     console.log('PASS',label)
   }catch(err){
     console.error('FAIL',label,err.message,issues)
@@ -275,6 +276,7 @@ async function keyboard(page){
   await key('ArrowLeft')
   await key('ArrowRight')
   assert.match(await read(page,'#probes'),/circles/)
+  await page.locator('#surface').focus()
   await key('r')
   await key('ArrowRight')
   assert.equal(await attr(page,'#stage1'),'true')
@@ -283,9 +285,11 @@ async function keyboard(page){
   assert.equal(await attr(page,'#average','aria-checked'),'true')
   assert.equal(await attr(page,'#fromSide'),'true')
   await key('Escape')
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'surface')
   await key('m')
   assert(await page.locator('#notes').isVisible())
   await key('Escape')
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'surface')
   await key('1')
   await key('c')
   assert(!await page.locator('#caption').isVisible())
@@ -376,6 +380,86 @@ async function phone(page,press){
   await phase(page,'paused')
   assert.equal(await digits(page),0)
 }
+async function probeEdges(page,press){
+  await press('begin')
+  await press('step')
+  await press('horizontal')
+  async function tapRadius(fraction){
+    const r=await page.locator('#focus').boundingBox()
+    const radius=Math.min(r.width/3.48,r.height/3.2)
+    await page.touchscreen.tap(Math.round(r.x+r.width/2+fraction*radius),Math.round(r.y+r.height/2))
+    await page.evaluate(()=>new Promise(requestAnimationFrame))
+  }
+  for(const [width,height,fraction] of [[382,580,1],[594,368,.97]]){
+    await tapRadius(-.27)
+    await tapRadius(fraction)
+    assert(!await page.locator('#pulse').isVisible(),'Outer core tap opened the lens at '+width+'×'+height)
+    assert.equal(await page.locator('#probes b').count(),2)
+    const pair=await page.locator('#probes').innerText()
+    assert.match(pair,/A circles .+ as often as B/)
+    assert(!await page.locator('#probes strong').first().isVisible(),'Hide unlabeled rates on compact screens')
+    const spoken=await read(page,'#announce')
+    assert.match(spoken,/A circles .+ times as often as B/)
+    assert.match(spoken,/percent of the core radius/)
+    await snap(page,'edge-'+width+'x'+height)
+    const next=width===382?{width:594,height:368}:{width:382,height:580}
+    await page.setViewportSize(next)
+    // WebKit reports the new window size before laying out the fixed stage.
+    await page.waitForFunction(({width,height})=>{
+      const ink=document.querySelector('#ink')
+      return ink.width===width*devicePixelRatio && ink.height===height*devicePixelRatio
+    },next)
+    await clearControls(page)
+    await tapRadius(1.25)
+    await page.locator('#pulse[open]').waitFor()
+    await press('closePulse')
+    assert.equal(await page.locator('#probes').innerText(),pair)
+    assert.equal(await read(page,'#announce'),spoken,'A redraw must not replace the probe result')
+    await press('clear')
+    assert.equal(await page.locator('#probes b').count(),0)
+  }
+  await tapRadius(0)
+  assert.match(await read(page,'#announce'),/zero swirl/i)
+  await press('lens')
+  await page.locator('#pulse[open]').waitFor()
+  await press('closePulse')
+}
+
+async function tracerCameras(page,press){
+  await press('begin')
+  await press('follow')
+  assert.match(await read(page,'#caption'),/fixed scale/)
+  await press('inset')
+  await page.waitForFunction(()=>Number(document.querySelector('#remaining').value)>.04)
+  await press('play')
+  await phase(page,'paused')
+  assert.equal(await attr(page,'#ride'),'true')
+  assert(parseFloat(await read(page,'#magnification'))>1)
+  assert.match(await read(page,'#caption'),/zoom/i)
+  assert.doesNotMatch(await read(page,'#caption'),/fixed scale/)
+  const track=await page.locator('#remaining').boundingBox()
+  const scrub=async f=>{
+    await page.touchscreen.tap(track.x+8+(track.width-16)*f,track.y+track.height/2)
+    await page.evaluate(()=>new Promise(requestAnimationFrame))
+  }
+  await scrub(.03)
+  assert.equal(await attr(page,'#follow'),'true')
+  await press('inset')
+  assert.equal(await attr(page,'#world'),'true')
+  assert.match(await read(page,'#caption'),/fixed scale/)
+  await press('follow')
+  assert.equal(await attr(page,'#follow'),'false')
+  await scrub(1)
+  await phase(page,'cutoff')
+  assert.equal(await attr(page,'#follow','aria-label'),'Replay tracer')
+  await press('follow')
+  assert.equal(await attr(page,'#follow'),'true')
+  assert(await digits(page)<10)
+  await scrub(1)
+  await phase(page,'cutoff')
+  assert.match(await read(page,'#caption'),/stays bounded/)
+}
+
 async function multitouch(page,press){
   await clearAfterStart(page,press)
   const session=await page.context().newCDPSession(page)
@@ -418,14 +502,7 @@ async function fallback(page,press){
   await press('ride')
   await press('in')
   await snap(page,'fallback')
-  const lit=await page.evaluate(()=>{
-    const c=document.querySelector('#ink')
-    const pixels=c.getContext('2d').getImageData(c.width/2-75,c.height/2-75,150,150).data
-    let sum=0
-    for(let i=0;i<pixels.length;i+=4) if(pixels[i+1]>135)sum++
-    return sum
-  })
-  assert(lit>300)
+  await canvasTrails(page)
 }
 try{
  // Chromium drives physical mouse input. WebKit also covers keyboard-only
@@ -433,10 +510,13 @@ try{
  await verify('desktop',process.env.DESKTOP_ENGINE==='webkit'?webkit:chromium,{width:1440,height:900},desktop,{file:true})
  await verify('keys',webkit,{width:1280,height:800},keyboard,{file:true,reduced:true})
  await verify('touch',chromium,{width:382,height:580},multitouch,{touch:true,reduced:true})
+ await verify('duo-probes',webkit,{width:382,height:580},probeEdges,{touch:true,reduced:true})
+ await verify('duo-tracer',webkit,{width:382,height:580},tracerCameras,{touch:true,reduced:true})
  for(const [width,height] of [[382,580],[594,368],[678,340],[390,844],[844,390],[320,568],[466,678],[951,669],[669,951]]){
    await verify('webkit-'+width+'x'+height,webkit,{width,height},phone,{touch:true,reduced:true})
  }
  await verify('fallback',chromium,{width:1280,height:800},fallback,{reduced:true,fallback:true})
+ await verify('webgl',chromium,{width:1280,height:800},webgl,{reduced:true})
  await verify('sequence',chromium,{width:1360,height:850},sequence)
 }finally{
  server.close()
